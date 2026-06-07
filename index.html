@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kütüphanem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F4EE; --ink:#26231E; --ink-soft:#7A7468; --ink-faint:#A8A294;
+    --line:#E4DED2; --line-2:#D8D1C2; --accent:#A6452F; --accent-soft:#F0E2DB;
+    --sage:#5E6B57; --sage-soft:#EDF0EA; --card:#FFFFFF; --shelf:#D9D2C4;
+    --shadow-cover:0 6px 14px -8px rgba(40,35,28,.45),0 1px 2px rgba(40,35,28,.10);
+    --font-d:"Fraunces",Georgia,serif; --font-b:"Hanken Grotesk",system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--paper);font-family:var(--font-b);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;overflow:hidden}
+  #app{height:100%;max-width:480px;margin:0 auto;background:var(--paper);position:relative;display:flex;flex-direction:column}
+  .view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:90px}
+  button{font-family:inherit;cursor:pointer}
+
+  .h-top{padding:18px 22px 6px;display:flex;justify-content:space-between;align-items:flex-end}
+  .app-title{font-family:var(--font-d);font-weight:500;font-size:27px;letter-spacing:-.015em}
+  .app-sub{color:var(--ink-soft);font-size:13px;margin-top:3px}
+  .icon-btn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line-2);background:#fff;display:grid;place-items:center;color:var(--ink)}
+  .icon-btn svg{width:18px;height:18px}
+  .back{display:flex;align-items:center;gap:6px;color:var(--ink-soft);font-size:13px;font-weight:500;padding:16px 22px 2px;background:none;border:none}
+  .back svg{width:15px;height:15px}
+
+  .now{margin:16px 22px 4px;background:linear-gradient(180deg,#fff,#FDFBF7);border:1px solid var(--line);border-radius:14px;padding:12px 13px;display:flex;gap:13px;align-items:center}
+  .now .mc{width:40px;height:58px;border-radius:5px;flex:none;box-shadow:var(--shadow-cover);display:flex;align-items:flex-end;padding:5px;color:#fff;font-family:var(--font-d);font-size:8px;font-weight:600;line-height:1.1}
+  .now .lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .now .bt{font-family:var(--font-d);font-size:15px;font-weight:500;margin-top:2px}
+  .now .ba{font-size:12px;color:var(--ink-soft)}
+
+  .shelf{margin-top:24px}
+  .shelf-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 22px 9px}
+  .shelf-head .name{font-family:var(--font-d);font-size:17px;font-weight:500;letter-spacing:-.01em}
+  .shelf-head .count{font-size:12px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  .row{display:flex;gap:13px;overflow-x:auto;overflow-y:hidden;padding:0 22px 16px;position:relative;scrollbar-width:none}
+  .row::-webkit-scrollbar{display:none}
+  .row::after{content:"";position:absolute;left:14px;right:14px;bottom:11px;height:7px;background:linear-gradient(180deg,var(--shelf),#C7C0B1);border-radius:2px;box-shadow:0 5px 9px -5px rgba(40,35,28,.4);z-index:0}
+  .cover{width:74px;flex:none;position:relative;z-index:1;border-radius:6px;box-shadow:var(--shadow-cover);overflow:hidden;aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:flex-end;padding:9px 8px;color:#fff;border:none;text-align:left}
+  .cover .ct{font-family:var(--font-d);font-size:11px;font-weight:600;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .cover .ca{font-size:8.5px;opacity:.86;margin-top:3px;letter-spacing:.02em;text-transform:uppercase}
+  .status-dot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);z-index:2}
+  .d-Okundu{background:var(--sage)} .d-Okunuyor{background:var(--accent)} .d-Okunmadı{background:transparent}
+
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 22px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-2);background:#fff;color:var(--ink-soft);font-weight:500;white-space:nowrap}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px;padding:18px 22px 10px}
+  .gcell{background:none;border:none;padding:0;text-align:left}
+  .gcell .cover{width:100%;border-radius:7px}
+  .gcell .gt{font-family:var(--font-d);font-size:12px;font-weight:500;line-height:1.2;margin-top:7px}
+  .gcell .ga{font-size:10.5px;color:var(--ink-soft);margin-top:1px}
+  .empty{padding:50px 30px;text-align:center;color:var(--ink-faint);font-size:14px}
+  .empty .big{font-family:var(--font-d);font-size:17px;color:var(--ink-soft);margin-bottom:6px}
+
+  .d-hero{padding:26px 22px 4px;text-align:center}
+  .d-big{width:140px;aspect-ratio:2/3;margin:0 auto;border-radius:9px;box-shadow:0 18px 36px -18px rgba(40,35,28,.6),0 3px 8px rgba(40,35,28,.18);display:flex;flex-direction:column;justify-content:flex-end;padding:16px 14px;color:#fff}
+  .d-big .ct{font-family:var(--font-d);font-size:18px;font-weight:600;line-height:1.12;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .d-big .ca{font-size:11px;opacity:.9;margin-top:5px;letter-spacing:.04em;text-transform:uppercase}
+  .d-title{font-family:var(--font-d);font-size:24px;font-weight:500;letter-spacing:-.01em;margin-top:18px}
+  .d-author{color:var(--ink-soft);font-size:14px;margin-top:2px}
+  .d-tags{display:flex;gap:7px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .tag{font-size:11px;padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .tag.own{background:var(--sage-soft);color:var(--sage)} .tag.own.no{background:#F0EAE2;color:var(--ink-soft)}
+  .sec-lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;padding:0 22px;margin:24px 0 9px}
+  .seg{display:flex;margin:0 22px;background:#EFEADF;border-radius:11px;padding:3px}
+  .seg button{flex:1;border:none;background:none;font-size:12.5px;font-weight:600;color:var(--ink-soft);padding:10px 0;border-radius:8px}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px -1px rgba(40,35,28,.25)}
+  .flags{display:flex;gap:8px;justify-content:center;margin:12px 22px 0;flex-wrap:wrap}
+  .flag{font-size:11.5px;padding:7px 13px;border-radius:999px;border:1px dashed var(--line-2);color:var(--ink-soft);font-weight:500;background:none}
+  .flag.on{border-style:solid;border-color:var(--sage);background:var(--sage-soft);color:var(--sage)}
+  .own-row{display:flex;gap:8px;margin:0 22px}
+  .own-row button{flex:1;border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:11px 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+  .own-row button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .notes{margin:0 22px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+  .notes textarea{width:100%;border:none;background:none;font-family:inherit;font-size:13px;color:var(--ink);padding:14px 15px;resize:vertical;min-height:74px;line-height:1.55}
+  .notes textarea:focus{outline:none}
+  .notes textarea::placeholder{color:var(--ink-faint);font-style:italic}
+
+  /* ---- keşif katmanı ---- */
+  .layer-div{display:flex;align-items:center;gap:12px;margin:34px 22px 14px;color:var(--ink-faint)}
+  .layer-div .ln{flex:1;height:1px;background:var(--line-2)}
+  .layer-div .lt{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
+  .dtabs{display:flex;gap:0;margin:0 22px 4px;border-bottom:1px solid var(--line)}
+  .dtab{flex:1;background:none;border:none;padding:11px 0 12px;font-family:var(--font-d);font-size:15px;font-weight:500;color:var(--ink-faint);position:relative}
+  .dtab.on{color:var(--ink)}
+  .dtab.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;background:var(--accent);border-radius:2px}
+  .edit-toggle{display:flex;justify-content:flex-end;margin:10px 22px 0}
+  .edit-toggle button{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-soft);background:none;border:1px solid var(--line-2);border-radius:999px;padding:6px 12px}
+  .edit-toggle button svg{width:13px;height:13px}
+  .edit-toggle button.live{color:#fff;background:var(--accent);border-color:var(--accent)}
+
+  .c2{margin:14px 22px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 16px}
+  .c2 .q{font-family:var(--font-d);font-size:15px;font-weight:600;letter-spacing:-.005em;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .c2 .q .ic{color:var(--accent)}
+  .c2 .prose{font-size:13.5px;color:var(--ink);line-height:1.62}
+  .c2 ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .c2 li{font-size:13px;color:var(--ink);line-height:1.5;display:flex;gap:9px;align-items:flex-start}
+  .c2 li .bp{color:var(--accent);font-weight:700;line-height:1.4}
+  details.c2 summary{font-family:var(--font-d);font-size:15px;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ink)}
+  details.c2 summary::-webkit-details-marker{display:none}
+  details.c2 summary .chev{transition:.2s;color:var(--ink-faint)}
+  details.c2[open] summary .chev{transform:rotate(180deg)}
+  details.c2 .det-body{margin-top:12px}
+  .c2 .chev svg{width:16px;height:16px}
+
+  /* link satırları */
+  .linkitem{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:none;border-right:none;border-bottom:none;text-align:left}
+  .linkitem:first-of-type{border-top:none}
+  .linkitem .nm{font-size:13.5px;font-weight:500;flex:1;color:var(--ink)}
+  .linkitem .by{font-size:11.5px;color:var(--ink-soft);font-weight:400}
+  .linkitem .pill{font-size:9px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:3px 7px;border-radius:6px;flex:none}
+  .pill-lib{background:var(--accent-soft);color:var(--accent)} .pill-ext{background:#EFEADF;color:var(--ink-soft)}
+  .linkitem.lib .nm{color:var(--accent)}
+  .dot{width:6px;height:6px;border-radius:50%;flex:none} .dot.lib{background:var(--accent)} .dot.ext{border:1.4px solid var(--line-2)}
+
+  .chain{position:relative;padding-left:6px}
+  .chain .step{display:flex;align-items:center;gap:11px;padding:7px 0}
+  .chain .num{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;display:grid;place-items:center;flex:none;font-variant-numeric:tabular-nums}
+  .chain .step.ext .num{background:#EFEADF;color:var(--ink-soft)}
+  .chain .nm{font-size:13.5px;font-weight:500;flex:1}
+  .chain .step.lib .nm{color:var(--accent)}
+  .chain .arrow{color:var(--line-2);margin-left:10px;font-size:13px;line-height:1}
+
+  .kapi-group{margin-top:12px}
+  .kapi-group:first-child{margin-top:2px}
+  .kapi-lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-bottom:5px}
+  .kapi-items{display:flex;flex-wrap:wrap;gap:7px}
+  .kapi-chip{font-size:12px;background:#F4EFE6;border-radius:8px;padding:6px 11px;color:var(--ink)}
+
+  .ask{font-family:var(--font-d);font-style:italic;font-size:15px;color:var(--ink-soft);text-align:center;margin:16px 24px 4px;line-height:1.45}
+  .listnote{margin:14px 22px 0;font-size:11.5px;color:var(--ink-faint);text-align:center}
+
+  /* edit mode */
+  .edit-card{margin:14px 22px 0;background:#fff;border:1px solid var(--accent-soft);border-radius:14px;padding:14px 14px}
+  .edit-card label{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:6px}
+  .edit-card textarea{width:100%;border:1px solid var(--line-2);border-radius:10px;font-family:inherit;font-size:13px;color:var(--ink);padding:10px 11px;resize:vertical;line-height:1.5}
+  .edit-card textarea:focus{outline:none;border-color:var(--accent)}
+  .edit-card .hint{font-size:11px;color:var(--ink-faint);margin-top:5px}
+  .empty-cards{margin:18px 22px;padding:24px 18px;border:1px dashed var(--line-2);border-radius:14px;text-align:center;color:var(--ink-faint);font-size:13px;line-height:1.55}
+  .empty-cards .ec-t{font-family:var(--font-d);font-size:16px;color:var(--ink-soft);margin-bottom:7px}
+  .empty-cards button{margin-top:13px;background:none;border:1px solid var(--line-2);border-radius:11px;padding:11px 18px;font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+
+  .tabbar{position:absolute;bottom:0;left:0;right:0;height:74px;background:rgba(247,244,238,.94);backdrop-filter:saturate(1.2) blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding-bottom:10px;z-index:40}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink-faint);font-size:10px;font-weight:500;background:none;border:none;flex:1}
+  .tab svg{width:21px;height:21px}
+  .tab.on{color:var(--accent)}
+  .tab.add{margin-top:-6px;flex:none}
+  .tab.add .plus{width:48px;height:48px;border-radius:15px;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(166,69,47,.8)}
+  .tab.add .plus svg{width:24px;height:24px}
+
+  .form{padding:8px 22px 0}
+  .field{margin-top:16px}
+  .field label{font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em;display:block;margin-bottom:6px}
+  .field input,.field select{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:11px;padding:13px 14px;font-family:inherit;font-size:14px;color:var(--ink)}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
+  .seg-mini{display:flex;gap:8px}
+  .seg-mini button{flex:1;border:1px solid var(--line-2);background:#fff;border-radius:10px;padding:11px 0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+  .seg-mini button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .primary{width:calc(100% - 44px);margin:24px 22px 0;background:var(--accent);color:#fff;border:none;border-radius:13px;padding:16px 0;font-size:15px;font-weight:600;box-shadow:0 8px 18px -8px rgba(166,69,47,.7)}
+  .primary:disabled{opacity:.4;box-shadow:none}
+  .ghost-note{margin:14px 22px 0;font-size:12px;color:var(--ink-faint);text-align:center;line-height:1.5}
+  .disabled-row{display:flex;gap:10px;margin:14px 22px 0}
+  .disabled-row button{flex:1;border:1px dashed var(--line-2);background:none;border-radius:11px;padding:14px 0;font-size:12.5px;font-weight:600;color:var(--ink-faint)}
+
+  .searchbar{padding:16px 22px 2px}
+  .searchbar .box{display:flex;align-items:center;gap:10px;border:1px solid var(--line-2);background:#fff;border-radius:13px;padding:0 14px}
+  .searchbar svg{width:18px;height:18px;color:var(--ink-faint);flex:none}
+  .searchbar input{flex:1;border:none;background:none;font-family:inherit;font-size:15px;color:var(--ink);padding:14px 0}
+  .searchbar input:focus{outline:none}
+  .res{padding:8px 22px 0}
+  .res-item{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--line);background:none;border:none;border-top:1px solid var(--line);width:100%;text-align:left}
+  .res-item:first-child{border-top:none}
+  .res-item .mc{width:34px;height:50px;border-radius:4px;flex:none;box-shadow:var(--shadow-cover)}
+  .res-item .rt{font-family:var(--font-d);font-size:14px;font-weight:500}
+  .res-item .ra{font-size:12px;color:var(--ink-soft)}
+  .verdict{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-top:3px;color:var(--sage)}
+  .verdict .vd{width:7px;height:7px;border-radius:50%;background:var(--sage)}
+  .have-box{margin:18px 22px;padding:18px 16px;border-radius:14px;background:var(--sage-soft);border:1px solid #DCE2D5;text-align:center}
+  .have-box .hb-t{font-family:var(--font-d);font-size:18px;color:var(--sage);font-weight:600}
+  .have-box.no{background:#F4EEE6;border-color:var(--line-2)} .have-box.no .hb-t{color:var(--accent)}
+  .have-box .hb-s{font-size:13px;color:var(--ink-soft);margin-top:5px}
+  .have-box .hb-btn{margin-top:13px;background:var(--ink);color:#fff;border:none;border-radius:11px;padding:12px 20px;font-size:13px;font-weight:600}
+
+  .toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:11px 18px;border-radius:11px;opacity:0;transition:.28s;z-index:60;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* sheet */
+  .sheet-bg{position:absolute;inset:0;background:rgba(40,35,28,.4);z-index:70;opacity:0;transition:.2s;display:flex;align-items:flex-end}
+  .sheet-bg.show{opacity:1}
+  .sheet{background:var(--paper);width:100%;border-radius:22px 22px 0 0;max-height:78%;overflow-y:auto;padding:8px 0 26px;transform:translateY(100%);transition:.26s cubic-bezier(.2,.8,.2,1)}
+  .sheet-bg.show .sheet{transform:translateY(0)}
+  .sheet .grip{width:38px;height:4px;background:var(--line-2);border-radius:3px;margin:10px auto 6px}
+  .sheet h3{font-family:var(--font-d);font-weight:500;font-size:19px;padding:8px 22px 4px}
+  .sheet .sub{font-size:12.5px;color:var(--ink-soft);padding:0 22px 10px}
+  .opt{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;border-top:1px solid var(--line);padding:14px 22px;text-align:left;font-size:14px;color:var(--ink)}
+  .opt:first-of-type{border-top:none}
+  .opt.on{color:var(--accent);font-weight:600}
+  .opt .ck{margin-left:auto;color:var(--accent)}
+  .opt .ck svg{width:18px;height:18px}
+  .sheet .new{margin:14px 22px 0;display:flex;gap:8px}
+  .sheet .new input{flex:1;border:1px solid var(--line-2);border-radius:11px;padding:12px 13px;font-family:inherit;font-size:14px}
+  .sheet .new input:focus{outline:none;border-color:var(--accent)}
+  .sheet .new button{background:var(--accent);color:#fff;border:none;border-radius:11px;padding:0 18px;font-size:13px;font-weight:600}
+
+  /* listeler */
+  .list-entry{display:flex;align-items:center;gap:12px;margin:16px 22px 0;background:linear-gradient(180deg,#fff,#FDFBF7);border:1px solid var(--line);border-radius:14px;padding:14px 15px;width:calc(100% - 44px);text-align:left}
+  .list-entry .li-ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+  .list-entry .li-ic svg{width:18px;height:18px}
+  .list-entry .li-t{font-family:var(--font-d);font-size:15px;font-weight:500}
+  .list-entry .li-s{font-size:12px;color:var(--ink-soft)}
+  .list-entry .chev{margin-left:auto;color:var(--ink-faint)}
+  .listcard{margin:16px 22px 0}
+  .listcard .lc-h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 4px 9px}
+  .li-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:9px;touch-action:pan-y}
+  .li-row.drag{box-shadow:0 12px 24px -10px rgba(40,35,28,.5);opacity:.96;border-color:var(--accent-soft)}
+  .li-row .handle{color:var(--ink-faint);touch-action:none;padding:4px;margin:-4px 0 -4px -4px;cursor:grab}
+  .li-row .handle svg{width:18px;height:18px;display:block}
+  .li-row .mc{width:30px;height:44px;border-radius:4px;flex:none;box-shadow:var(--shadow-cover)}
+  .li-row .nm{font-size:13.5px;font-weight:500;flex:1}
+  .li-row .nm .by{font-size:11.5px;color:var(--ink-soft);font-weight:400}
+  .li-row .ext-pill{font-size:9px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:3px 7px;border-radius:6px;background:#EFEADF;color:var(--ink-soft)}
+  .li-row .rm{color:var(--ink-faint);background:none;border:none;padding:4px}
+  .li-row .rm svg{width:16px;height:16px}
+  .addlist-btn{background:none;border:none;color:var(--ink-faint);padding:4px;flex:none}
+  .addlist-btn svg{width:17px;height:17px}
+
+  /* keşfet */
+  .kf-sec{margin-top:24px}
+  .kf-h{font-family:var(--font-d);font-size:17px;font-weight:500;padding:0 22px 3px}
+  .kf-hs{font-size:12px;color:var(--ink-soft);padding:0 22px 10px}
+  .kf-row{display:flex;align-items:center;gap:13px;padding:11px 22px;width:100%;text-align:left;background:none;border:none}
+  .kf-row .mc{width:38px;height:56px;border-radius:5px;flex:none;box-shadow:var(--shadow-cover)}
+  .kf-row .kt{font-family:var(--font-d);font-size:14.5px;font-weight:500}
+  .kf-row .ka{font-size:12px;color:var(--ink-soft)}
+  .kf-row .why{font-size:11.5px;color:var(--accent);margin-top:3px}
+  .fade{animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="view" id="view"></div>
+  <div class="tabbar" id="tabbar"></div>
+  <div class="toast" id="toast"></div>
+  <div id="sheetRoot"></div>
+</div>
+<script>
+/* ====== KATALOG ====== */
+const KATEGORILER=["Fotoğraf ve Görsel Kültür","Sanat","Sanat Tarihi","Sinema","Felsefe","Psikoloji","Bilim","Teknoloji ve Gelecek","Ekonomi ve Yatırım","Tarih ve Toplum","Biyografi","Edebiyat","Bilimkurgu","Oyun Tasarımı"];
+const SEED=[
+["b001","Görme Biçimleri","John Berger","Fotoğraf ve Görsel Kültür"],["b002","Fotoğraf Üzerine","Susan Sontag","Fotoğraf ve Görsel Kültür"],["b003","Görsel Düşünme","Rudolf Arnheim","Fotoğraf ve Görsel Kültür"],["b004","Sanat, Tasarım ve Görsel Kültür","Malcolm Barnard","Fotoğraf ve Görsel Kültür"],["b005","İmgeler Nasıl Düşünür?","Ron Burnett","Fotoğraf ve Görsel Kültür"],["b006","Yamuk Bakmak","Slavoj Žižek","Fotoğraf ve Görsel Kültür"],["b007","Sanatın Sonu","Donald Kuspit","Sanat"],["b008","Fotoğraf Notları","Jale N. Erzen","Fotoğraf ve Görsel Kültür"],["b009","Bu Fotoğrafları Neden Çekiyoruz?","Haluk Çobanoğlu","Fotoğraf ve Görsel Kültür"],["b010","İstanbul Fotoğrafçılar Sultanlar 1840-1900","Catherine Pinguet / Pierre de Gigord","Fotoğraf ve Görsel Kültür"],["b011","Fotoğrafın Kısa Öyküsü","Ian Haydn Smith","Fotoğraf ve Görsel Kültür"],["b012","Modern Sanatın Kısa Öyküsü","Susie Hodge","Sanat Tarihi"],["b013","101 Soruda Modern Sanat","Susanna Partsch","Sanat Tarihi"],["b014","Çağdaş Türk Sanatı","Sezer Tansuğ","Sanat Tarihi"],["b015","Fotoğrafla Diyalog","","Fotoğraf ve Görsel Kültür"],["b016","İnternet Sanatı","","Fotoğraf ve Görsel Kültür"],["b017","Dijital Teknoloji Çağında Reklam Fotoğrafçılığı","Osman Ürper","Fotoğraf ve Görsel Kültür"],
+["b018","Bir Film Nasıl Okunur?","James Monaco","Sinema"],["b019","The Bare Bones Camera Course","Tom Schroeppel","Sinema"],["b020","Kısa Film Yapımı","Jim Piper","Sinema"],["b021","Bir Filmin Serüveni","Mithat Alam Film Merkezi","Sinema"],["b022","Sinemanın Temelleri","Rıza Kıraç","Sinema"],["b023","Film Çözümlemesine Giriş","Michael Ryan & Melissa Lenos","Sinema"],["b024","Vale'in Senaryo Teknikleri","Eugene Vale","Sinema"],["b025","Film Atölyesi","Erdem İliç","Sinema"],["b026","Film Yapımı","Tom Holden","Sinema"],["b027","Senaryoda Unutulmaz Karakterler Yaratmak","Linda Seger","Sinema"],["b028","İleri Senaryo Yazma Teknikleri","Linda Seger","Sinema"],["b029","Senaryo Yazımı Psikolojisi","Jason Lee","Sinema"],["b030","Senaryo ve Anlatı","Ali Karadoğan","Sinema"],["b031","Şiirsel Sinema","Andrey Tarkovski","Sinema"],["b032","Film Duyumu","Sergey Eisenstein","Sinema"],["b033","Sinemada Kurgu ve Eisenstein","Bülent Küçükerdoğan","Sinema"],["b034","Sinemada Ritimlerin Kurgusu","Karen Pearlman","Sinema"],["b035","Sinema ve Tarih","Marc Ferro","Sinema"],["b036","Bir Belgeseli Gerçekleştirmek","Michael Rabiger","Sinema"],["b037","Kurgu Sanatı","Michael Rabiger","Sinema"],["b038","Sinemada Psikoloji: Anormal Davranışlar","Tarık Solmuş","Sinema"],["b039","Büyük Yönetmenlerin Gizli Hayatları","Robert Schnakenberg","Sinema"],["b040","Haneke: Huzursuz Seyirler Diler","","Sinema"],["b041","Film Dilinin Grameri","","Sinema"],["b042","Filmle Düşünmek","Damien Cox & Michael Levine","Sinema"],["b043","Filmler ve Rüyalar","Thorsten Botz-Bornstein","Sinema"],["b044","Şiddetin Mitolojisi","Veysel Atayman","Sinema"],["b045","Sinefilozof","Serkan Öztürk","Sinema"],["b046","New York Film Academy","","Sinema"],["b047","Sinema Kitabı","DK / Kolektif","Sinema"],["b048","Kısa Film Öyküleri","","Sinema"],
+["b049","Böyle Söyledi Zerdüşt","Friedrich Nietzsche","Felsefe"],["b050","Bu İşe Ne Derdi?","Friedrich Nietzsche","Felsefe"],["b051","Devlet","Platon","Felsefe"],["b052","Kendime Düşünceler","Marcus Aurelius","Felsefe"],["b053","El Kitabı","Epiktetos","Felsefe"],["b054","Aforizmalar / Yaşam Bilgeliği","Arthur Schopenhauer","Felsefe"],["b055","Seçkinlik ve Sıradanlık Üzerine","Arthur Schopenhauer","Felsefe"],["b056","Hayatın Anlamı","Arthur Schopenhauer","Felsefe"],["b057","Okumak, Yazmak ve Yaşamak Üzerine","Arthur Schopenhauer","Felsefe"],["b058","Felsefe Tarihinden Kesitler","Arthur Schopenhauer","Felsefe"],["b059","Akıl Zayıflığı","Arthur Schopenhauer","Felsefe"],["b060","İnsan Doğası Üzerine","Arthur Schopenhauer","Felsefe"],["b061","Sokrates Öncesi ve Sonrası","F. M. Cornford","Felsefe"],["b062","İnsan Sonrası Bilgi","Rosi Braidotti","Felsefe"],["b063","Ateş ve Güneş","Iris Murdoch","Felsefe"],["b064","Olma Sanatı","Erich Fromm","Felsefe"],["b065","Kendini Savunan İnsan","Erich Fromm","Felsefe"],["b066","Etik Nedir?","Fred Feldman","Felsefe"],["b067","Tanrı Mitleri","David Leeming","Felsefe"],["b068","Felsefe Kitabı","DK / Kolektif","Felsefe"],["b069","Her Güne Bir Platon","Allan Percy","Felsefe"],["b070","Her Güne Bir Shakespeare","Allan Percy","Felsefe"],["b071","Her Güne Bir Einstein","Allan Percy","Felsefe"],["b072","Her Güne Bir Nietzsche","Allan Percy","Felsefe"],
+["b073","Kitle Psikolojisi","Sigmund Freud","Psikoloji"],["b074","Amatör Psikanalizi","Sigmund Freud","Psikoloji"],["b075","Freud Belgeleri","Borch-Jacobsen & Shamdasani","Psikoloji"],["b076","Yaratma Cesareti","Rollo May","Psikoloji"],["b077","Psikodinamik Psikiyatri ve Normaldışı Davranışlar","Engin Geçtan","Psikoloji"],["b078","Modern Yaşamda Kişilik Bozuklukları","Theodore Millon","Psikoloji"],["b079","Günübirlik Hayatlar","Irvin Yalom","Psikoloji"],["b080","Blink","Malcolm Gladwell","Psikoloji"],["b081","Başkalarının Aklı","Tali Sharot","Psikoloji"],["b082","Kafaya Takmama Sanatı","Mark Manson","Psikoloji"],["b083","Beyin","David Eagleman","Psikoloji"],["b084","Incognito","David Eagleman","Psikoloji"],["b085","Dürtme","Richard H. Thaler & Cass R. Sunstein","Psikoloji"],["b086","Gestalt Terapi","","Psikoloji"],["b087","Müthiş Psikoloji","","Psikoloji"],["b088","Saçmalama","Dr. Hakan Özerol","Psikoloji"],["b089","Ezbere Yaşayanlar","Emrah Safa Gürkan","Psikoloji"],["b090","Psikoloji Kitabı","DK / Kolektif","Psikoloji"],["b091","Einstein Gibi Düşünmek","Peter Hollins","Psikoloji"],["b092","Sherlock Gibi Düşünmek","Daniel Smith","Psikoloji"],
+["b093","Kozmos","Carl Sagan","Bilim"],["b094","Soluk Mavi Nokta","Carl Sagan","Bilim"],["b095","Tanrı'nın Kapısını Çalan Bilim","Carl Sagan","Bilim"],["b096","Büyük Sorulara Kısa Yanıtlar","Stephen Hawking","Bilim"],["b097","Büyük Tasarım","Stephen Hawking & Leonard Mlodinow","Bilim"],["b098","İzafiyet Teorisi","Albert Einstein","Bilim"],["b099","Kaos","James Gleick","Bilim"],["b100","Mikrobiyota","Ed Yong","Bilim"],["b101","Dünyanın Yedi Ölçüsü","Piero Martin","Bilim"],["b102","Dünya'nın Tüm Dertleri","Marcus Chown","Bilim"],["b103","Neredeyse Her Şeyin Kökeni","New Scientist","Bilim"],["b104","Senin Cahilliğin Beni Etkiliyor","A. M. Celâl Şengör","Bilim"],["b105","Cahillikler Kitabı","John Lloyd & John Mitchinson","Bilim"],["b106","Cahillikler Kitabı 2","John Lloyd & John Mitchinson","Bilim"],["b107","Gen Bencildir","Richard Dawkins","Bilim"],["b108","Tanrı Yanılgısı","Richard Dawkins","Bilim"],["b109","Kör Saatçi","Richard Dawkins","Bilim"],["b110","Tanrıyı Aşmak","Richard Dawkins","Bilim"],["b111","Yeryüzündeki En Büyük Gösteri","Richard Dawkins","Bilim"],["b112","Otuz Milyon Kelime","Dr. Dana Suskind","Bilim"],
+["b113","21. Yüzyıl İçin 21 Ders","Yuval Noah Harari","Teknoloji ve Gelecek"],["b114","Durdurulamayan İnsanlık","Yuval Noah Harari","Teknoloji ve Gelecek"],["b115","Hemen Her Şeyin Geleceği","Patrick Dixon","Teknoloji ve Gelecek"],["b116","The Next 100 Years","George Friedman","Teknoloji ve Gelecek"],["b117","Yöneticiler İçin Yapay Zekâ","Viktor Dörfler","Teknoloji ve Gelecek"],
+["b118","Akıllı Yatırımcı","Benjamin Graham","Ekonomi ve Yatırım"],["b119","Hayat Denen Kartopu","Warren E. Buffett & Lawrence A. Cunningham","Ekonomi ve Yatırım"],["b120","Dansla İşe Gitmek","Warren Buffett","Ekonomi ve Yatırım"],["b121","Finansal Tabloları Yorumlama","Mary Buffett & David Clark","Ekonomi ve Yatırım"],["b122","Sıradan Hisseler Sıradışı Kârlar","Philip A. Fisher","Ekonomi ve Yatırım"],["b123","Finans Piyasalarında (Saklı) Düzen","Benoit Mandelbrot & Richard L. Hudson","Ekonomi ve Yatırım"],["b124","Görünmeyen Ekonomist","Tim Harford","Ekonomi ve Yatırım"],["b125","Kripto Para Devrimi","Rhian Lewis","Ekonomi ve Yatırım"],["b126","Ekonomide Analiz","Mahfi Eğilmez","Ekonomi ve Yatırım"],["b127","Örneklerle Kolay Ekonomi","Mahfi Eğilmez","Ekonomi ve Yatırım"],["b128","Fon","Mahfi Eğilmez","Ekonomi ve Yatırım"],["b129","Sermaye ve Zaman","Martijn Konings","Ekonomi ve Yatırım"],["b130","Para Nasıl Kaybedilir?","Mustafa Nedim Kutu","Ekonomi ve Yatırım"],["b131","Yitik Paradigma","Edgar Morin","Ekonomi ve Yatırım"],["b132","23 Things They Don't Tell You About Capitalism","Ha-Joon Chang","Ekonomi ve Yatırım"],["b133","Çoğu Zarar Az Karar","Jason Hickel","Ekonomi ve Yatırım"],["b134","No Logo","Naomi Klein","Ekonomi ve Yatırım"],["b135","Zengin Baba Yoksul Baba","Robert T. Kiyosaki","Ekonomi ve Yatırım"],["b136","Zengin Baba'nın Yatırımcılık Kılavuzu","Robert T. Kiyosaki","Ekonomi ve Yatırım"],["b137","Zengin Çocuk Akıllı Çocuk","Robert T. Kiyosaki","Ekonomi ve Yatırım"],["b138","Zengin Babanın Zenginlik Komplosu","Robert T. Kiyosaki","Ekonomi ve Yatırım"],
+["b139","Kısa Türkiye Tarihi","Sina Akşin","Tarih ve Toplum"],["b140","Kılıç Ali'nin Anıları","Hulûsi Turgut","Tarih ve Toplum"],["b141","Atatürk Hakkında Hatıralar ve Belgeler","Afet İnan","Tarih ve Toplum"],["b142","Gündelik Hayatımızın Tarihi","Kudret Emiroğlu","Tarih ve Toplum"],["b143","Coğrafi Keşifler","Erol Mütercimler","Tarih ve Toplum"],["b144","Uygarlığın Ayak İzleri","Celil Sadık","Tarih ve Toplum"],["b145","Parsel Parsel","Murat Ağırel","Tarih ve Toplum"],["b146","Vurgun (Parsel Parsel 2)","Murat Ağırel","Tarih ve Toplum"],["b147","Yağma","Murat Ağırel","Tarih ve Toplum"],["b148","Kirli Çark","Murat Ağırel","Tarih ve Toplum"],["b149","Sarmal","Murat Ağırel","Tarih ve Toplum"],["b150","Havala","Murat Ağırel","Tarih ve Toplum"],["b151","Baron İstilası","Timur Soykan","Tarih ve Toplum"],["b152","Baronlar Savaşı","Timur Soykan","Tarih ve Toplum"],["b153","Liste","Timur Soykan","Tarih ve Toplum"],["b154","Kutsal Kısır Döngü","Timur Soykan","Tarih ve Toplum"],["b155","Hepimiz Aynı Belediye Otobüsündeyiz","Ateş İlyas Başsoy","Tarih ve Toplum"],
+["b156","Jimi Hendrix: Sıfırdan Başlamak","","Biyografi"],["b157","Bob Dylan: Hayırsız Peygamber","Mike Marqusee","Biyografi"],["b158","Ahmet Ertegün: Son Sultan","Robert Greenfield","Biyografi"],["b159","Hikâyeci","Dave Grohl","Biyografi"],["b160","Mutfak Sırları","Anthony Bourdain","Biyografi"],["b161","Steve Jobs: Küçük Başlayın, Büyük Düşünün","","Biyografi"],["b162","Walter Benjamin","Bernd Witte","Biyografi"],["b163","Winners Dream","Bill McDermott","Biyografi"],["b164","Saraysız Başkan: José Mujica","Andrés Danza & Ernesto Tulbovitz","Biyografi"],
+["b165","Yeraltından Notlar","Fyodor Dostoyevski","Edebiyat"],["b166","Çavdar Tarlasında Çocuklar","J. D. Salinger","Edebiyat"],["b167","Satranç","Stefan Zweig","Edebiyat"],["b168","Altıncı Koğuş","Anton Çehov","Edebiyat"],["b169","Ekmek Arası","Charles Bukowski","Edebiyat"],["b170","Factotum","Charles Bukowski","Edebiyat"],["b171","Zen Kaçıkları","Jack Kerouac","Edebiyat"],["b172","Moskova-Petuşki","Venedikt Yerofeyev","Edebiyat"],["b173","Karpuz Şekerinde","Richard Brautigan","Edebiyat"],["b174","Naomi","Junichiro Tanizaki","Edebiyat"],["b175","Bataklık","Junichiro Tanizaki","Edebiyat"],["b176","Mobius","Adam Fawer","Edebiyat"],["b177","Kuvâyi Milliye","Nâzım Hikmet / Nuri Kurtcebe","Edebiyat"],["b178","FerhAntoloji","Ferhan Şensoy","Edebiyat"],["b179","Hacı Komünist","Ferhan Şensoy","Edebiyat"],["b180","Eşeğin Fikri","Ferhan Şensoy","Edebiyat"],["b181","Başkaldıran Kurşunkalem","Ferhan Şensoy","Edebiyat"],["b182","Kalemimin Sapını Gülle Donattım","Ferhan Şensoy","Edebiyat"],["b183","İngilizce Bilmeden Hepinizi I Love You","Ferhan Şensoy","Edebiyat"],["b184","Sherlock Holmes: Esrarengiz Konak","Arthur Conan Doyle","Edebiyat"],["b185","Huzursuzluğun Kitabı","Fernando Pessoa","Edebiyat"],
+["b186","Vakıf","Isaac Asimov","Bilimkurgu"],["b187","Vakıf ve İmparatorluk","Isaac Asimov","Bilimkurgu"],["b188","İkinci Vakıf","Isaac Asimov","Bilimkurgu"],["b189","Vakfın Sınırı","Isaac Asimov","Bilimkurgu"],["b190","Vakıf Kurulurken","Isaac Asimov","Bilimkurgu"],["b191","Vakıf İleri","Isaac Asimov","Bilimkurgu"],["b192","Vakıf ve Dünya","Isaac Asimov","Bilimkurgu"],["b193","Çelik Mağaralar","Isaac Asimov","Bilimkurgu"],["b194","Çıplak Güneş","Isaac Asimov","Bilimkurgu"],["b195","Şafağın Robotları","Isaac Asimov","Bilimkurgu"],["b196","Robotlar ve İmparatorluk","Isaac Asimov","Bilimkurgu"],["b197","İşte Tanrılar","Isaac Asimov","Bilimkurgu"],["b198","Sonsuzluğun Sonu","Isaac Asimov","Bilimkurgu"],["b199","Cesur Yeni Dünya","Aldous Huxley","Bilimkurgu"],["b200","1984","George Orwell","Bilimkurgu"],["b201","Biz","Yevgeni Zamyatin","Bilimkurgu"],["b202","Dünyalar Savaşı","H. G. Wells","Bilimkurgu"],["b203","Doktor Moreau'nun Adası","H. G. Wells","Bilimkurgu"],["b204","Otostopçunun Galaksi Rehberi","Douglas Adams","Bilimkurgu"],["b205","Dirk Gently'nin Holistik Dedektiflik Bürosu","Douglas Adams","Bilimkurgu"],["b206","Otostop Serisi (3. kitap)","Douglas Adams","Bilimkurgu"],
+["b207","A Theory of Fun for Game Design","Raph Koster","Oyun Tasarımı"],["b208","The Ultimate RPG Character Backstory Guide","James D'Amato","Oyun Tasarımı"],["b209","The Ultimate RPG Worldbuilding Guide","James D'Amato","Oyun Tasarımı"],["b210","The Ultimate Micro-RPG Book","James D'Amato","Oyun Tasarımı"],["b211","Player's Handbook (D&D)","Wizards of the Coast","Oyun Tasarımı"],["b212","Dungeon Master's Screen","Wizards of the Coast","Oyun Tasarımı"],
+["b213","Ortaçağ'dan Yeniçağ'a Felsefe ve Sanat","Engin Akyürek","Sanat Tarihi"],
+["b214","Ortaçağ Estetiğinde Sanat ve Güzellik","Umberto Eco","Sanat Tarihi"],
+["b215","Yunan Heykeli: Arkaik Dönem","John Boardman","Sanat Tarihi"],
+["b216","Sanat Tarihinin Elli Temel Metni","D. Newall & G. Pooke","Sanat Tarihi"],
+["b217","Batıya Göçün Sanatsal Evreleri","Doğan Kuban","Sanat Tarihi"],
+["b218","Sanatın Tarihi","Nazan & Mazhar İpşiroğlu","Sanat Tarihi"],
+["b219","Sanat Sözlüğü","Metin Sözen / Uğur Tanyeli","Sanat Tarihi"],
+["b220","İslâm Sanatının Oluşumu","Oleg Grabar","Sanat Tarihi"],
+["b221","Erken Hıristiyan ve Bizans Mimarlığına Giriş","A. Oğuz Alp","Sanat Tarihi"],
+["b222","Afyon-Çay'da Ebû'l-Mücahid Yusuf Külliyesi","Mehmet Özkarcı","Sanat Tarihi"],
+["b223","20. Yüzyılda Sanat","","Sanat Tarihi"],
+["b224","Barok Sanatını Tanıyalım","","Sanat Tarihi"],
+["b225","Leonardo da Vinci: Evren Bilimi ve Sanatı","","Sanat Tarihi"],
+["b226","Arkeoloji Sözlüğü","","Sanat Tarihi"],
+["b227","Sanat Ontolojisi","İsmail Tunalı","Sanat"],
+["b228","Kitsch ve Plastik Sanatlar Üzerine","F. Gonca İlbeyi Demir","Sanat"],
+["b229","Grek Estetiği","İsmail Tunalı","Sanat"],
+["b230","Modern Sanat Üzerine","Paul Klee","Sanat"],
+["b231","Türkiye Uygarlıklar Rehberi (Cilt 1)","John Freely","Tarih ve Toplum"],
+["b232","Türkiye Uygarlıklar Rehberi (Cilt 5)","John Freely","Tarih ve Toplum"],
+["b233","Herodot Tarihi","Herodotos","Tarih ve Toplum"],
+["b234","Konstantiniye ve Ayasofya Efsaneleri","Stefanos Yerasimos","Tarih ve Toplum"],
+["b235","Bizans'ta Günlük Yaşam","Tamara Talbot Rice","Tarih ve Toplum"],
+["b236","Anadolu'da Romalılar (Attalos'un Vasiyeti) I","David Magie","Tarih ve Toplum"],
+["b237","Bizans'ın Altınları","","Tarih ve Toplum"],
+["b238","Olympos","","Tarih ve Toplum"],
+["b239","Christianity for Turkish Tour Guides","Aytuğ Arslan","Tarih ve Toplum"],
+["b240","İlkçağ Felsefesi Tarihi","Ahmet Cevizci","Felsefe"],
+["b241","Alice's Adventures in Wonderland & Through the Looking-Glass","Lewis Carroll","Edebiyat"],
+["b242","Ben, Claudius","Robert Graves","Edebiyat"],
+["b243","Kandinsky ve Ben","Nina Kandinsky","Biyografi"],
+["b244","Müzik Sözlüğü","Ahmet Say","Biyografi"]
+];
+
+/* ====== ÖRNEK KEŞİF KARTLARI (prototip — Görme Biçimleri) ====== */
+const CARDS_SEED={"b001": {"neAnlatiyor": "Görme Biçimleri, sanat eserlerine ve gündelik görüntülere neden öyle baktığımızı sorgulayan kışkırtıcı, kısacık bir kitap. Berger'in derdi şu: bakış masum değildir; kültür, reklam ve iktidar onu sessizce biçimlendirir. Bir BBC programından doğduğu için dili ders kitabı gibi değil, doğrudan ve sıcak.", "banaNeKatar": ["Çerçeveye 'neyi, kimin için gösteriyorum' diye bakmayı öğretir.", "Reklam ve medya görüntülerini daha bilinçli okumanı sağlar.", "Görsel kültüre giriş için en kısa, en sağlam başlangıçlardan biri."], "neredenGeliyor": ["Walter Benjamin — mekanik yeniden üretim çağında sanat", "Marksist sanat eleştirisi", "Sanat sosyolojisi"], "nereleriEtkiledi": ["Görsel kültür çalışmaları", "Medya ve reklam eleştirisi", "Çağdaş küratörlük ve sergi dili"], "sonrakiAdim": ["Fotoğraf Üzerine", "Yamuk Bakmak", "İmgeler Nasıl Düşünür?"], "dahaKolayi": ["Fotoğrafın Kısa Öyküsü", "Modern Sanatın Kısa Öyküsü"], "dahaDerini": ["Roland Barthes — Camera Lucida", "Walter Benjamin — Pasajlar", "Guy Debord — Gösteri Toplumu"], "kapilar": {"Film": ["Blow-Up — Antonioni"], "Belgesel": ["The Century of the Self"], "Dizi": ["Black Mirror"]}}, "b200": {"neAnlatiyor": "Totaliter bir gelecekte gözetim, dil ve hakikatin nasıl çarpıtıldığını anlatan modern klasik. Orwell, iktidarın geçmişi ve dili kontrol ederek düşünceyi nasıl şekillendirdiğini gösterir.", "banaNeKatar": ["Gözetim, propaganda ve dilin gücü üzerine keskin bir bakış.", "Bugünün medya ve teknoloji tartışmalarına dağarcık katar.", "Distopya türünün ölçütü."], "neredenGeliyor": ["Yevgeni Zamyatin — Biz", "Stalinizm ve faşizm deneyimi", "Aydınlanma sonrası birey-iktidar gerilimi"], "nereleriEtkiledi": ["Distopik kurgu (V for Vendetta, Damızlık Kızın Öyküsü)", "Gözetim ve mahremiyet tartışmaları", "Gündelik dile geçen kavramlar (Big Brother)"], "sonrakiAdim": ["Cesur Yeni Dünya", "Biz", "Dünyalar Savaşı"], "dahaKolayi": ["Cesur Yeni Dünya"], "dahaDerini": ["Hannah Arendt — Totalitarizmin Kaynakları"], "kapilar": {"Film": ["Brazil — Terry Gilliam"], "Dizi": ["Black Mirror"], "Oyun": ["We Happy Few"]}}, "b199": {"neAnlatiyor": "Baskı yerine hazla yönetilen bir distopya: insanlar koşullandırma, eğlence ve kimyasal mutlulukla uysallaştırılır. 1984'ün korku distopyasına karşı bir 'konfor distopyası'.", "banaNeKatar": ["Tüketim ve teknolojinin insanı nasıl uyuşturabileceğini düşündürür.", "Özgürlük ile konfor arasındaki gerilimi açar.", "1984 ile birlikte distopyanın iki yüzünü gösterir."], "neredenGeliyor": ["H. G. Wells ütopyalarına tepki", "Fordizm ve kitle üretimi", "Davranışçı psikoloji"], "nereleriEtkiledi": ["Tüketim toplumu eleştirisi", "Distopik kurgu"], "sonrakiAdim": ["1984", "Biz", "Dünyalar Savaşı"], "dahaKolayi": ["1984"], "dahaDerini": ["Neil Postman — Televizyon: Öldüren Eğlence"], "kapilar": {"Dizi": ["Black Mirror"]}}, "b201": {"neAnlatiyor": "Distopya türünün atası sayılan roman: camdan bir şehirde, isim yerine numaralarla yaşayan insanların 'biz' uğruna 'ben'i yitirişi. 1984 ve Cesur Yeni Dünya'nın ilham kaynağı.", "banaNeKatar": ["Distopyanın kökenini görürsün.", "Bireysellik–kolektivizm gerilimini erken ve şiirsel sunar.", "Orwell ve Huxley'i daha iyi anlatır."], "neredenGeliyor": ["Rus devrimi ve erken Sovyet deneyimi", "Dostoyevski — Yeraltından Notlar"], "nereleriEtkiledi": ["1984", "Cesur Yeni Dünya", "Distopik kurgu geleneği"], "sonrakiAdim": ["1984", "Cesur Yeni Dünya"], "dahaKolayi": ["1984"], "dahaDerini": ["Dostoyevski — Yeraltından Notlar"], "kapilar": {}}, "b186": {"neAnlatiyor": "Galaktik imparatorluğun çöküşünü öngören 'psikotarih' biliminin etrafında dönen, uygarlığın yeniden kuruluşunu anlatan bilimkurgu klasiği. Tarih ve fikir ölçeğiyle düşünmeyi seven okurun başucu eseri.", "banaNeKatar": ["Tarihi ve toplumu büyük ölçekte düşünmeyi kışkırtır.", "Bilgi, kurum ve uygarlık üzerine fikir verir.", "Modern bilimkurgunun temel taşlarından."], "neredenGeliyor": ["Gibbon — Roma'nın Çöküşü", "Tarih felsefesi", "Altın Çağ bilimkurgusu"], "nereleriEtkiledi": ["Dune ve epik bilimkurgu", "Veriyle gelecek öngörme fikri", "Foundation dizisi"], "sonrakiAdim": ["İşte Tanrılar", "Çelik Mağaralar", "1984"], "dahaKolayi": ["İşte Tanrılar"], "dahaDerini": ["Edward Gibbon — Roma'nın Gerileyiş ve Çöküş Tarihi"], "kapilar": {"Dizi": ["Foundation — Apple TV"]}}, "b202": {"neAnlatiyor": "Marslıların Dünya'yı işgalini anlatan, bilimkurgunun kurucu metinlerinden. Sömürgecilik ve insanın kırılganlığı üzerine erken ve etkili bir alegori.", "banaNeKatar": ["Bilimkurgunun köklerini görürsün.", "İstila/öteki temasının kalıbını sunar.", "Kısa ve sürükleyici."], "neredenGeliyor": ["Darwin ve evrim tartışmaları", "Britanya emperyalizmi eleştirisi"], "nereleriEtkiledi": ["İstila bilimkurgusu", "Radyo ve film uyarlamaları"], "sonrakiAdim": ["Doktor Moreau'nun Adası", "Vakıf"], "dahaKolayi": ["Doktor Moreau'nun Adası"], "kapilar": {"Film": ["War of the Worlds — Spielberg"]}}, "b204": {"neAnlatiyor": "Dünya yıkılınca uzaya savrulan sıradan bir adamın absürt, komik galaksi yolculuğu. Bilimkurguyu ciddiyetten kurtarıp felsefi şakaya çeviren kült eser.", "banaNeKatar": ["Mizahla felsefe yapmanın tadını verir.", "Hafif ama zekice; nefes aldırır.", "'42' gibi kült referansların kaynağı."], "neredenGeliyor": ["İngiliz absürt mizahı (Monty Python)", "Radyo oyunu kökeni"], "nereleriEtkiledi": ["Komik bilimkurgu", "İnternet kültürü"], "sonrakiAdim": ["Dirk Gently'nin Holistik Dedektiflik Bürosu"], "dahaKolayi": ["Dirk Gently'nin Holistik Dedektiflik Bürosu"], "kapilar": {"Film": ["The Hitchhiker's Guide to the Galaxy (2005)"]}}, "b049": {"neAnlatiyor": "Nietzsche'nin şiirsel başyapıtı: Zerdüşt'ün ağzından üstinsan, bengi dönüş ve 'Tanrı öldü' fikirlerini anlatır. Felsefeden çok bir ilan, bir meydan okuma gibi okunur.", "banaNeKatar": ["Modern düşüncenin en etkili kışkırtmalarından biriyle tanışırsın.", "Değerleri sorgulama cesareti verir.", "Edebi tadı yüksek."], "neredenGeliyor": ["Schopenhauer", "Antik Yunan trajedyası", "Kutsal kitap dili ve peygamber anlatısı"], "nereleriEtkiledi": ["Varoluşçuluk", "20. yüzyıl sanatı ve edebiyatı", "Popüler kültürde üstinsan fikri"], "sonrakiAdim": ["Kendime Düşünceler", "Aforizmalar / Yaşam Bilgeliği"], "dahaKolayi": ["Her Güne Bir Nietzsche"], "dahaDerini": ["Heidegger — Nietzsche üzerine dersler"], "kapilar": {}}, "b051": {"neAnlatiyor": "Adaletin ne olduğunu sorarken ideal bir devlet tasarlayan, Batı felsefesinin temel metni. Mağara alegorisi ve filozof-kral fikriyle ünlü.", "banaNeKatar": ["Siyaset ve adalet tartışmalarının köküne iner.", "Mağara alegorisi, görü ve algı üzerine güçlü bir araç.", "Diyalog biçimi okumayı kolaylaştırır."], "neredenGeliyor": ["Sokrates", "Antik Atina demokrasisi tartışmaları"], "nereleriEtkiledi": ["Bütün siyaset felsefesi", "Ütopya geleneği", "Eğitim kuramları"], "sonrakiAdim": ["Kendime Düşünceler", "El Kitabı"], "dahaKolayi": ["Her Güne Bir Platon"], "dahaDerini": ["Aristoteles — Politika"], "kapilar": {}}, "b052": {"neAnlatiyor": "Bir Roma imparatorunun kendine yazdığı stoacı notlar. Ün, ölüm, öfke ve görev üzerine sakin, pratik bir bilgelik kitabı.", "banaNeKatar": ["Gündelik kaygıya stoacı bir panzehir.", "Kısa parçalar; her gün bir sayfa okunabilir.", "Modern stoacılık akımının kaynağı."], "neredenGeliyor": ["Epiktetos", "Stoa felsefesi"], "nereleriEtkiledi": ["Modern stoacılık ve kişisel gelişim", "Liderlik literatürü"], "sonrakiAdim": ["El Kitabı", "Aforizmalar / Yaşam Bilgeliği"], "dahaKolayi": ["El Kitabı"], "kapilar": {}}, "b053": {"neAnlatiyor": "Stoacılığın cep rehberi: neyin bizim elimizde olduğunu, neyin olmadığını ayırt etmeyi öğretir. Kısa, doğrudan, uygulanabilir.", "banaNeKatar": ["Kaygıyı azaltan pratik bir çerçeve.", "Çok kısa; bir oturuşta biter.", "Marcus Aurelius'a iyi bir giriş."], "neredenGeliyor": ["Sokrates", "Stoa okulu"], "nereleriEtkiledi": ["Bilişsel davranışçı terapi", "Modern stoacılık"], "sonrakiAdim": ["Kendime Düşünceler"], "dahaKolayi": [], "dahaDerini": [], "kapilar": {}}, "b093": {"neAnlatiyor": "Evrenin ve bilimsel düşüncenin hikâyesini şiirsel bir dille anlatan popüler bilim klasiği. Sagan, gökbilimi insanlık tarihine ve merak duygusuna bağlar.", "banaNeKatar": ["Bilimsel bakışı sevdirir, merakı diri tutar.", "Evren–insan ölçeğini hissettirir.", "Anlatısal tadı yüksek."], "neredenGeliyor": ["Aydınlanma bilimi", "Gökbilim tarihi"], "nereleriEtkiledi": ["Popüler bilim yayıncılığı", "Cosmos (TV)", "Soluk Mavi Nokta"], "sonrakiAdim": ["Soluk Mavi Nokta", "Tanrı'nın Kapısını Çalan Bilim"], "dahaKolayi": ["Soluk Mavi Nokta"], "kapilar": {"Dizi": ["Cosmos — Sagan / Tyson"]}}, "b107": {"neAnlatiyor": "Evrimi 'gen' merkezinden anlatan, biyolojiyi popülerleştiren dönüm noktası kitap. 'Mem' kavramını da ilk burada ortaya atar.", "banaNeKatar": ["Evrime modern, net bir çerçeve.", "'Mem' fikrinin kaynağı — kültür ve internet için ufuk açıcı.", "Düşündüren, tartışma yaratan."], "neredenGeliyor": ["Darwin", "Modern sentez (popülasyon genetiği)"], "nereleriEtkiledi": ["Mem kavramı ve internet kültürü", "Popüler evrim yayıncılığı"], "sonrakiAdim": ["Kör Saatçi", "Yeryüzündeki En Büyük Gösteri"], "dahaKolayi": ["Yeryüzündeki En Büyük Gösteri"], "kapilar": {}}, "b100": {"neAnlatiyor": "İçimizdeki ve çevremizdeki mikropların yaşamı nasıl şekillendirdiğini anlatan keyifli popüler bilim kitabı. 'Aslında bir ekosistemiz' fikrini sevdirir.", "banaNeKatar": ["Bedeni ve doğayı bütüncül görmeyi sağlar.", "Güncel mikrobiyom bilimini sade anlatır.", "Sürükleyici örneklerle dolu."], "neredenGeliyor": ["Mikrobiyoloji ve ekoloji", "Bilim gazeteciliği geleneği"], "nereleriEtkiledi": ["Mikrobiyom farkındalığı", "Beslenme ve sağlık tartışmaları"], "sonrakiAdim": ["Kozmos"], "kapilar": {}}, "b099": {"neAnlatiyor": "Kaos teorisinin doğuşunu ve 'kelebek etkisi'ni anlatan klasik popüler bilim kitabı. Düzen ile düzensizlik arasındaki şaşırtıcı bağı gösterir.", "banaNeKatar": ["Karmaşık sistemleri sezgisel kavratır.", "'Kelebek etkisi'nin kaynağı.", "Disiplinler arası düşünmeyi besler."], "neredenGeliyor": ["Lorenz ve meteoroloji", "Fraktal geometri"], "nereleriEtkiledi": ["Karmaşıklık bilimi", "Finans ve ağ kuramları"], "sonrakiAdim": ["Finans Piyasalarında (Saklı) Düzen", "Dünyanın Yedi Ölçüsü"], "dahaDerini": ["Benoit Mandelbrot — Doğanın Fraktal Geometrisi"], "kapilar": {}}, "b002": {"neAnlatiyor": "Fotoğrafın görme, bellek, ahlak ve iktidarla ilişkisini sorgulayan deneme dizisi. Berger'le birlikte görsel kültürün başucu metni.", "banaNeKatar": ["Fotoğraf çekmenin etik ve estetik boyutunu açar.", "İmge bolluğu çağında daha bilinçli bakmayı sağlar.", "Senin alanına doğrudan dokunur."], "neredenGeliyor": ["Walter Benjamin", "Sanat eleştirisi geleneği"], "nereleriEtkiledi": ["Görsel kültür çalışmaları", "Fotoğraf kuramı", "Barthes — Camera Lucida tartışması"], "sonrakiAdim": ["Görme Biçimleri", "Fotoğraf Notları"], "dahaKolayi": ["Fotoğrafın Kısa Öyküsü"], "dahaDerini": ["Roland Barthes — Camera Lucida"], "kapilar": {}}, "b006": {"neAnlatiyor": "Popüler kültür ve sinema üzerinden Lacancı psikanaliz ve ideoloji eleştirisi yapan kışkırtıcı kitap. Hitchcock'tan reklamlara, 'yan bakışın' ne gösterdiğini anlatır.", "banaNeKatar": ["Filmleri ve imgeleri kuramsal okumayı öğretir.", "Görsel kültüre psikanalitik bir mercek katar.", "Zeki ve provokatif."], "neredenGeliyor": ["Lacan", "Hegel", "İdeoloji kuramı"], "nereleriEtkiledi": ["Film kuramı", "Kültürel çalışmalar"], "sonrakiAdim": ["Görme Biçimleri", "Filmle Düşünmek"], "dahaDerini": ["Jacques Lacan üzerine giriş metinleri"], "kapilar": {}}, "b214": {"neAnlatiyor": "Umberto Eco'nun Ortaçağ'da güzellik ve sanat anlayışını berrak bir dille anlattığı kısa klasik. 'Karanlık çağ' klişesini kıran, ışıltılı bir estetik tarihi.", "banaNeKatar": ["Ortaçağ estetiğini sevdirir.", "Sanat tarihi ile felsefeyi birleştirir.", "Kısa ve okunaklı."], "neredenGeliyor": ["Skolastik felsefe (Aquinas)", "Ortaçağ teolojisi"], "nereleriEtkiledi": ["Sanat tarihi anlatıları", "Eco'nun roman ve denemeleri"], "sonrakiAdim": ["Sanat Tarihinin Elli Temel Metni", "İslâm Sanatının Oluşumu"], "dahaDerini": ["Erwin Panofsky — Gotik Mimarlık ve Skolastik Felsefe"], "kapilar": {}}, "b215": {"neAnlatiyor": "Antik Yunan heykelinin arkaik dönemini ustaca tanıtan standart başvuru kitabı. Boardman, biçimin nasıl evrildiğini görsellerle ve berrak anlatımla verir.", "banaNeKatar": ["Klasik sanatın temellerini sağlam kurar.", "Müze gezilerini zenginleştirir.", "Görsel okuma becerisi katar."], "neredenGeliyor": ["Klasik arkeoloji", "Winckelmann sonrası sanat tarihi"], "nereleriEtkiledi": ["Antik sanat çalışmaları", "Müze ve sergi anlatıları"], "sonrakiAdim": ["Grek Estetiği", "Sanat Tarihinin Elli Temel Metni"], "dahaDerini": ["Ernst Gombrich — Sanatın Öyküsü"], "kapilar": {}}, "b220": {"neAnlatiyor": "Oleg Grabar'ın klasiği: İslam sanatının erken dönemde nasıl şekillendiğini, neyin onu 'İslami' yaptığını sorgular. Alanın temel metinlerinden.", "banaNeKatar": ["İslam sanatına kuramsal bir giriş.", "'Biçim nasıl anlam kazanır' sorusunu açar.", "Karşılaştırmalı bakış kazandırır."], "neredenGeliyor": ["Sanat tarihi metodolojisi", "Geç Antik ve Bizans sanatı"], "nereleriEtkiledi": ["İslam sanatı çalışmaları", "Müze sergileme yaklaşımları"], "sonrakiAdim": ["Erken Hıristiyan ve Bizans Mimarlığına Giriş", "Sanat Tarihinin Elli Temel Metni"], "kapilar": {}}, "b230": {"neAnlatiyor": "Paul Klee'nin sanat üzerine ünlü düşünceleri: 'Sanat görüneni yansıtmaz, görünür kılar.' Ressamın atölyesinden, soyut sanatın kalbinden notlar.", "banaNeKatar": ["Yaratım sürecine sanatçının gözünden bakarsın.", "Soyut sanatı anlamayı kolaylaştırır.", "Kısa ve ilham verici."], "neredenGeliyor": ["Bauhaus", "Dışavurumculuk"], "nereleriEtkiledi": ["Modern sanat eğitimi", "Soyut resim kuramı"], "sonrakiAdim": ["Kandinsky ve Ben", "Sanat Ontolojisi"], "kapilar": {}}, "b243": {"neAnlatiyor": "Wassily Kandinsky'nin eşi Nina'nın gözünden ressamın hayatı ve dünyası. Soyut sanatın öncüsüne kişisel, sıcak bir bakış.", "banaNeKatar": ["Bir öncü sanatçının insani yüzünü gösterir.", "Soyut sanatın doğuş ortamını anlatır.", "Akıcı bir anı kitabı."], "neredenGeliyor": ["Bauhaus çevresi", "Mavi Süvari (Der Blaue Reiter)"], "nereleriEtkiledi": ["Kandinsky algısı", "Sanatçı biyografileri"], "sonrakiAdim": ["Modern Sanat Üzerine"], "kapilar": {}}, "b031": {"neAnlatiyor": "Tarkovski'nin sinema, zaman ve sanat üzerine düşünceleri. 'Zamanı mühürlemek' fikriyle filmi şiire yaklaştıran bir yönetmen manifestosu.", "banaNeKatar": ["Sinemaya sanatçı gözüyle bakmayı öğretir.", "Ritim ve zaman üzerine derin fikirler.", "Kendi işine ilham verir."], "neredenGeliyor": ["Rus sineması ve edebiyatı", "Bergman"], "nereleriEtkiledi": ["Sanat sineması", "Sonraki yönetmen kuşakları"], "sonrakiAdim": ["Film Duyumu", "Bir Film Nasıl Okunur?"], "dahaDerini": ["Tarkovski — Mühürlenmiş Zaman (tam metin)"], "kapilar": {"Film": ["Stalker — Tarkovski", "Ayna — Tarkovski"]}}, "b032": {"neAnlatiyor": "Montaj kuramının kurucusu Eisenstein'ın sinema dili üzerine temel metinleri. Kesmenin nasıl anlam ürettiğini gösterir.", "banaNeKatar": ["Kurgunun düşünsel gücünü kavratır.", "Senin kurgu pratiğine doğrudan dokunur.", "Sinema kuramının köküdür."], "neredenGeliyor": ["Sovyet montaj okulu", "Diyalektik düşünce"], "nereleriEtkiledi": ["Bütün modern kurgu", "Sinemada Kurgu ve Eisenstein"], "sonrakiAdim": ["Sinemada Kurgu ve Eisenstein", "Sinemada Ritimlerin Kurgusu"], "kapilar": {"Film": ["Potemkin Zırhlısı — Eisenstein"]}}, "b018": {"neAnlatiyor": "Sinema dilini, tarihini ve kuramını kapsayan klasik başvuru kitabı. Filmi 'okumayı' adım adım öğretir.", "banaNeKatar": ["Sinema okuryazarlığının temelini kurar.", "Hem tarih hem teknik içerir.", "El altında iyi bir referans."], "neredenGeliyor": ["Film kuramı geleneği", "Göstergebilim"], "nereleriEtkiledi": ["Sinema eğitimi", "Film çözümleme dersleri"], "sonrakiAdim": ["Film Çözümlemesine Giriş", "Şiirsel Sinema"], "dahaKolayi": ["Film Çözümlemesine Giriş"], "kapilar": {}}, "b165": {"neAnlatiyor": "Toplumdan küsmüş, çelişkili 'yeraltı insanı'nın itiraflarıyla modern psikolojik romanın kapısını aralayan kısa başyapıt. Varoluşçuluğun habercisi.", "banaNeKatar": ["İnsanın irrasyonel yanına derin bir bakış.", "Varoluşçuluğa giriş.", "Kısa ama sarsıcı."], "neredenGeliyor": ["Rus toplumsal tartışmaları", "Romantizm sonrası birey"], "nereleriEtkiledi": ["Varoluşçuluk (Sartre, Camus)", "Modern psikolojik roman"], "sonrakiAdim": ["Altıncı Koğuş", "Biz"], "dahaDerini": ["Sartre — Bulantı"], "kapilar": {}}, "b166": {"neAnlatiyor": "Ergen Holden Caulfield'ın 'sahtelik' dolu bir dünyaya isyanını anlatan kült roman. Gençlik, yabancılaşma ve masumiyet üzerine.", "banaNeKatar": ["Ergen sesinin en ünlü örneği.", "Yabancılaşma temasına giriş.", "Akıcı ve samimi."], "neredenGeliyor": ["Amerikan savaş sonrası kuşağı", "Modernist anlatı"], "nereleriEtkiledi": ["Genç-yetişkin edebiyatı", "Pop kültürde isyankâr ergen tipi"], "sonrakiAdim": ["Zen Kaçıkları", "Ekmek Arası"], "kapilar": {}}, "b167": {"neAnlatiyor": "Bir gemi yolculuğunda satranç üzerinden anlatılan, yalnızlık ve zihinsel işkence üzerine sarsıcı uzun öykü. Zweig'in en bilinen eseri.", "banaNeKatar": ["Kısa; bir oturuşta biter.", "Zihnin sınırlarını ve baskıyı işler.", "Zweig'e mükemmel giriş."], "neredenGeliyor": ["Avrupa'nın savaş arası yılları", "Psikolojik novella geleneği"], "nereleriEtkiledi": ["Psikolojik gerilim", "Çağdaş uzun öykü"], "sonrakiAdim": ["Altıncı Koğuş"], "kapilar": {}}, "b242": {"neAnlatiyor": "Kekemeliği yüzünden hafife alınan Claudius'un ağzından Roma imparatorluğunun entrikalarını anlatan tarihî roman klasiği. Tarihi içeriden, dedikodu tadında okutur.", "banaNeKatar": ["Roma tarihini sürükleyici kurguyla öğretir.", "Anlatıcı sesi muhteşem.", "Tarih sevenler için ideal."], "neredenGeliyor": ["Suetonius — On İki Caesar", "Tacitus"], "nereleriEtkiledi": ["Tarihî roman türü", "BBC dizisi I, Claudius"], "sonrakiAdim": ["Herodot Tarihi", "Anadolu'da Romalılar (Attalos'un Vasiyeti) I"], "kapilar": {"Dizi": ["I, Claudius — BBC"]}}, "b241": {"neAnlatiyor": "Mantığı baş aşağı eden, dil oyunları ve absürt mantıkla dolu çocuk klasiği — ama yetişkinler için de bitmeyen bir bulmaca. Matematikçi Carroll'ın hayal gücü şöleni.", "banaNeKatar": ["Dil, mantık ve oyun sevenler için hazine.", "Sayısız esere kaynaklık eder.", "Her yaşta farklı okunur."], "neredenGeliyor": ["Victoria dönemi", "Mantık ve matematik"], "nereleriEtkiledi": ["Fantastik edebiyat", "Sinema ve oyun uyarlamaları"], "sonrakiAdim": ["Otostopçunun Galaksi Rehberi"], "kapilar": {"Oyun": ["Alice: Madness Returns"], "Film": ["Alice in Wonderland — Tim Burton"]}}, "b118": {"neAnlatiyor": "Değer yatırımının başucu kitabı sayılan klasik. Graham, 'Bay Piyasa' benzetmesiyle duygudan arınmış, güvenlik marjlı yatırımı anlatır. Buffett'ın hocası.", "banaNeKatar": ["Yatırıma sağlam, sakin bir zihniyet kazandırır.", "Spekülasyon ile yatırımı ayırır.", "Klasik ve kalıcı."], "neredenGeliyor": ["1929 buhranı dersleri", "Temel analiz"], "nereleriEtkiledi": ["Değer yatırımı okulu (Buffett)", "Modern portföy tartışmaları"], "sonrakiAdim": ["Hayat Denen Kartopu", "Sıradan Hisseler Sıradışı Kârlar"], "dahaDerini": ["Benjamin Graham — Security Analysis"], "kapilar": {}}, "b134": {"neAnlatiyor": "Marka kültürünün ve küresel üretimin karanlık yüzünü deşen, kapitalizm eleştirisinin 2000'lerdeki manifestosu. Reklam ve markaya bakışını değiştirir.", "banaNeKatar": ["Marka ve reklam dünyasına eleştirel mercek.", "Görsel kültür ilgini ekonomiyle birleştirir.", "Çağına damga vurmuş."], "neredenGeliyor": ["Küreselleşme karşıtı hareket", "Marksist kültür eleştirisi"], "nereleriEtkiledi": ["Anti-marka tartışmaları", "Etik tüketim"], "sonrakiAdim": ["Çoğu Zarar Az Karar", "Görme Biçimleri"], "dahaDerini": ["Guy Debord — Gösteri Toplumu"], "kapilar": {}}, "b080": {"neAnlatiyor": "İlk saniyelerdeki sezgisel kararların gücünü ve tuzaklarını anlatan popüler psikoloji kitabı. Anlık yargı ne zaman doğru, ne zaman yanıltıcı?", "banaNeKatar": ["Sezgi ve hızlı kararları sorgulatır.", "Bol örnekle akıcı.", "Günlük hayata uygulanır."], "neredenGeliyor": ["Bilişsel psikoloji", "Kahneman–Tversky çizgisi"], "nereleriEtkiledi": ["Popüler karar-verme literatürü"], "sonrakiAdim": ["Dürtme", "Başkalarının Aklı"], "dahaDerini": ["Daniel Kahneman — Hızlı ve Yavaş Düşünme"], "kapilar": {}}, "b082": {"neAnlatiyor": "Pozitiflik dayatmasına karşı, 'neyi umursayacağını seç' diyen, samimi ve esprili bir öz-yardım kitabı. Klişe motivasyonun panzehiri gibi.", "banaNeKatar": ["Önceliklerini netleştirmeye iter.", "Samimi, mizahi dil.", "Hızlı okunur."], "neredenGeliyor": ["Stoacılık", "Varoluşçu pratik felsefe"], "nereleriEtkiledi": ["Anti-öz-yardım dalgası"], "sonrakiAdim": ["El Kitabı", "Kendime Düşünceler"], "kapilar": {}}, "b084": {"neAnlatiyor": "Beynin bilinçdışı işleyişini, kararlarımızın büyük kısmının perde arkasında alındığını anlatan keyifli sinirbilim kitabı. 'Ben kimim?' sorusunu sarsar.", "banaNeKatar": ["Bilinç ve özgür irade üzerine düşündürür.", "Sinirbilimi sade anlatır.", "Beyin kitabınla iyi gider."], "neredenGeliyor": ["Sinirbilim", "Bilinç felsefesi"], "nereleriEtkiledi": ["Popüler sinirbilim", "Hukuk ve sorumluluk tartışmaları"], "sonrakiAdim": ["Beyin", "Başkalarının Aklı"], "kapilar": {}}, "b161": {"neAnlatiyor": "Steve Jobs'un yaklaşımından yola çıkan, girişimcilik ve tasarım odaklı bir kitap. Basit başlayıp büyük düşünme mantığını anlatır.", "banaNeKatar": ["Ürün ve tasarım vizyonuna ilham.", "Girişimci zihniyetine bakış.", "Kısa, pratik."], "neredenGeliyor": ["Silikon Vadisi kültürü", "Tasarım odaklı düşünme"], "nereleriEtkiledi": ["Girişimcilik söylemi"], "sonrakiAdim": ["Winners Dream"], "kapilar": {}}, "b113": {"neAnlatiyor": "Harari'nin bugünün meselelerine (yapay zeka, veri, post-truth, anlam) eğildiği deneme derlemesi. Geleceğe değil, şimdiye odaklanır.", "banaNeKatar": ["Çağın büyük sorularını derli toplu sunar.", "Teknoloji ve toplum bağını kurar.", "Tartışma açar."], "neredenGeliyor": ["Sapiens ve Homo Deus", "Liberal ve teknoloji eleştirisi"], "nereleriEtkiledi": ["Popüler gelecek tartışmaları", "Yapay zeka etiği söylemi"], "sonrakiAdim": ["Yöneticiler İçin Yapay Zekâ", "Hemen Her Şeyin Geleceği"], "dahaDerini": ["Shoshana Zuboff — Gözetim Kapitalizmi Çağı"], "kapilar": {}}, "b233": {"neAnlatiyor": "'Tarihin babası' Herodotos'un, Pers savaşlarını ve dönemin halklarını anlatan ilk büyük tarih yapıtı. Hem tarih hem etnografya hem hikâye anlatıcılığı.", "banaNeKatar": ["Tarih yazımının kökenini görürsün.", "Antik dünyaya canlı bir pencere.", "Hikâye tadında okunur."], "neredenGeliyor": ["Antik Yunan sözlü geleneği", "İyonyalı coğrafyacılar"], "nereleriEtkiledi": ["Tarih disiplini", "Sonraki tarih anlatıları"], "sonrakiAdim": ["Anadolu'da Romalılar (Attalos'un Vasiyeti) I", "Ben, Claudius"], "kapilar": {}}};
+
+/* ====== DURUM ====== */
+const KEY="kutuphanem_v3";
+const DURUMLAR=["Okunmadı","Okunuyor","Okundu"];
+const BAYRAKLAR=["Tekrar okunacak","Sakla","Bağışla"];
+let lib=[];
+function seedLib(){return SEED.map(r=>({id:r[0],t:r[1],a:r[2],c:r[3],o:"Sahibim",d:"",g:[],n:"",cards:CARDS_SEED[r[0]]?JSON.parse(JSON.stringify(CARDS_SEED[r[0]])):null}));}
+function patchCards(){lib.forEach(b=>{if(!b.cards&&CARDS_SEED[b.id])b.cards=JSON.parse(JSON.stringify(CARDS_SEED[b.id]));});}
+function mergeSeed(){const have=new Set(lib.map(b=>b.id));SEED.forEach(r=>{if(!have.has(r[0]))lib.push({id:r[0],t:r[1],a:r[2],c:r[3],o:"Sahibim",d:"",g:[],n:"",cards:CARDS_SEED[r[0]]?JSON.parse(JSON.stringify(CARDS_SEED[r[0]])):null});});}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){lib=JSON.parse(raw);patchCards();mergeSeed();save();return;}}catch(e){}lib=seedLib();save();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(lib));}catch(e){}}
+function book(id){return lib.find(b=>b.id===id);}
+function trLower(s){return (s||"").toLocaleLowerCase("tr-TR");}
+function findInLib(name){const n=trLower(name.split("—")[0].split(" - ")[0].trim());return lib.find(b=>trLower(b.t)===n);}
+
+const PALET=["#3E4A57","#7A2E2A","#33352F","#C4633B","#2C3A33","#444B57","#6B3550","#5E6B57","#2E2A26","#8C3A2C","#3A4452","#1F2530","#6E1F1A","#4A4030","#5A5560","#2B4A4E","#7A6A3E","#48535F"];
+function coverBg(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return PALET[h%PALET.length];}
+function shade(hex){const n=parseInt(hex.slice(1),16);let r=Math.max(0,(n>>16)-22),g=Math.max(0,((n>>8)&255)-22),b=Math.max(0,(n&255)-22);return`#${((r<<16)|(g<<8)|b).toString(16).padStart(6,'0')}`;}
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function lastName(a){if(!a)return"";const p=a.split("&")[0].split("/")[0].trim().split(" ");return p[p.length-1];}
+
+let state={view:"home",cat:null,filter:"Tümü",bookId:null,q:"",tab:"bu",edit:false,listId:null,smart:null};
+function go(v,opts={}){state={...state,...opts,view:v,edit:false};render();V().scrollTop=0;}
+const V=()=>document.getElementById('view');
+
+function render(){
+  const v=V();
+  v.innerHTML={home:homeHTML,cat:catHTML,detail:detailHTML,add:addHTML,search:searchHTML,kesfet:kesfetHTML,listeler:listelerHTML,liste:listeHTML}[state.view]();
+  v.classList.remove('fade');void v.offsetWidth;v.classList.add('fade');
+  bind();renderTabs();
+}
+function coverEl(b,cls=""){const dot=b.d?`<span class="status-dot d-${b.d}"></span>`:"";return `<button class="cover ${cls}" data-book="${b.id}" style="background:${coverBg(b.t)}">${dot}<span class="ct">${esc(b.t)}</span><span class="ca">${esc(lastName(b.a))}</span></button>`;}
+
+function homeHTML(){
+  const reading=lib.filter(b=>b.d==="Okunuyor");
+  const now=reading.length?`<div class="now"><div class="mc" style="background:${coverBg(reading[0].t)}">${esc(reading[0].t.slice(0,14))}</div><div style="flex:1"><div class="lbl">Şu an okuyorum</div><div class="bt">${esc(reading[0].t)}</div><div class="ba">${esc(reading[0].a)}</div></div></div>`:"";
+  const listEntry=`<button class="list-entry" data-go-listeler="1"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg></span><span><span class="li-t">Listelerim</span><span class="li-s">Okuma sırası, alınacaklar, akıllı listeler</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></button>`;
+  let sh="";
+  KATEGORILER.forEach(cat=>{const it=lib.filter(b=>b.c===cat);if(!it.length)return;
+    sh+=`<div class="shelf"><button class="shelf-head" data-cat="${esc(cat)}" style="width:100%;background:none;border:none"><span class="name">${esc(cat)}</span><span class="count">${it.length}</span></button><div class="row">${it.slice(0,12).map(b=>coverEl(b)).join("")}</div></div>`;});
+  return `<div class="h-top"><div><div class="app-title">Kütüphanem</div><div class="app-sub">${lib.length} kitap · ${KATEGORILER.filter(c=>lib.some(b=>b.c===c)).length} raf</div></div><button class="icon-btn" id="resetBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>${now}${listEntry}${sh}<div style="height:20px"></div>`;
+}
+function catHTML(){
+  const cat=state.cat,f=state.filter;let it=lib.filter(b=>b.c===cat);
+  if(DURUMLAR.includes(f))it=it.filter(b=>b.d===f);else if(BAYRAKLAR.includes(f))it=it.filter(b=>(b.g||[]).includes(f));
+  const chips=["Tümü",...DURUMLAR,...BAYRAKLAR].map(x=>`<button class="chip ${f===x?'on':''}" data-filter="${esc(x)}">${esc(x)}</button>`).join("");
+  const grid=it.length?`<div class="grid">${it.map(b=>`<button class="gcell" data-book="${b.id}"><span class="cover" style="background:${coverBg(b.t)}">${b.d?`<span class="status-dot d-${b.d}"></span>`:""}<span class="ct">${esc(b.t)}</span></span><div class="gt">${esc(b.t)}</div><div class="ga">${esc(b.a)||'—'}</div></button>`).join("")}</div>`:`<div class="empty"><div class="big">Bu filtrede kitap yok.</div></div>`;
+  return `<button class="back" data-home="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> Kütüphanem</button><div class="h-top"><div><div class="app-title" style="font-size:22px">${esc(cat)}</div><div class="app-sub">${lib.filter(b=>b.c===cat).length} kitap</div></div></div><div class="chips">${chips}</div>${grid}`;
+}
+
+/* ---- link satırı render ---- */
+function attrJSON(o){return JSON.stringify(o).replace(/'/g,"&#39;");}
+const PLUS=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>`;
+function linkRow(name){
+  const inLib=findInLib(name);
+  const al=inLib?attrJSON({kitapId:inLib.id}):attrJSON({dis:{t:name}});
+  if(inLib)return `<div class="linkitem lib"><span class="dot lib"></span><button data-book="${inLib.id}" class="nm" style="background:none;border:none;text-align:left;padding:0">${esc(name)}</button><span class="pill pill-lib">Kütüphanende</span><button class="addlist-btn" data-addlist='${al}'>${PLUS}</button></div>`;
+  return `<div class="linkitem"><span class="dot ext"></span><span class="nm">${esc(name)}</span><span class="pill pill-ext">Dış</span><button class="addlist-btn" data-addlist='${al}'>${PLUS}</button></div>`;
+}
+function chainRow(name,i,n){
+  const inLib=findInLib(name);const cls=inLib?"lib":"ext";
+  const al=inLib?attrJSON({kitapId:inLib.id}):attrJSON({dis:{t:name}});
+  const inner=inLib?`<button data-book="${inLib.id}" class="nm" style="background:none;border:none;text-align:left;flex:1;padding:0">${esc(name)}</button>`:`<span class="nm">${esc(name)}</span>`;
+  return `<div class="step ${cls}"><span class="num">${i+1}</span>${inner}<button class="addlist-btn" data-addlist='${al}'>${PLUS}</button></div>${i<n-1?'<div class="arrow">↓</div>':''}`;
+}
+
+function detailHTML(){
+  const b=book(state.bookId);if(!b)return"";
+  const bg=coverBg(b.t);
+  const seg=DURUMLAR.map(d=>`<button data-set-d="${d}" class="${b.d===d?'on':''}">${d}</button>`).join("");
+  const flags=BAYRAKLAR.map(g=>`<button class="flag ${(b.g||[]).includes(g)?'on':''}" data-flag="${g}">${g}</button>`).join("");
+  let layer2;
+  if(!b.cards){
+    layer2=`<div class="empty-cards"><div class="ec-t">Keşif kartları henüz hazır değil</div>Bu kitabın "ne anlatıyor / şimdi nereye" kartlarını Claude üretebilir. Sonra dilediğin gibi düzenlersin.<br><button id="genCards">Kart oluştur</button><div id="genStatus" style="margin-top:12px;color:var(--accent);font-weight:600;font-size:12.5px"></div></div>`;
+  }else{
+    const c=b.cards;
+    const editBtn=`<div class="edit-toggle">${state.edit?'':'<button id="regenCards" style="margin-right:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Yenile</button>'}<button id="editToggle" class="${state.edit?'live':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${state.edit?'<path d="M20 6 9 17l-5-5"/>':'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'}</svg>${state.edit?'Bitti':'Düzenle'}</button></div>`;
+    const dtabs=`<div class="dtabs"><button class="dtab ${state.tab==='bu'?'on':''}" data-dtab="bu">Bu kitap</button><button class="dtab ${state.tab==='nereye'?'on':''}" data-dtab="nereye">Şimdi nereye?</button></div>`;
+    let body;
+    if(state.edit){
+      body=editForm(c);
+    }else if(state.tab==="bu"){
+      body=`
+      <div class="c2"><div class="q"><span class="ic">·</span>Bu kitap ne anlatıyor?</div><div class="prose">${esc(c.neAnlatiyor)}</div></div>
+      <div class="c2"><div class="q"><span class="ic">·</span>Bana ne katar?</div><ul>${c.banaNeKatar.map(x=>`<li><span class="bp">—</span><span>${esc(x)}</span></li>`).join("")}</ul></div>
+      <details class="c2"><summary>Nereden geliyor?<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="det-body"><ul>${c.neredenGeliyor.map(x=>`<li><span class="bp">↳</span><span>${esc(x)}</span></li>`).join("")}</ul></div></details>
+      <details class="c2"><summary>Neleri etkiledi?<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="det-body"><ul>${c.nereleriEtkiledi.map(x=>`<li><span class="bp">→</span><span>${esc(x)}</span></li>`).join("")}</ul></div></details>`;
+    }else{
+      const kapilar=Object.entries(c.kapilar||{}).filter(([k,v])=>v&&v.length).map(([k,v])=>`<div class="kapi-group"><div class="kapi-lbl">${esc(k)}</div><div class="kapi-items">${v.map(x=>`<span class="kapi-chip">${esc(x)}</span>`).join("")}</div></div>`).join("");
+      body=`
+      <div class="ask">"Bu kitabı okudum. Şimdi nereye gitmeliyim?"</div>
+      <div class="c2"><div class="q"><span class="ic">·</span>Sonraki adım</div><div class="chain">${c.sonrakiAdim.map((x,i)=>chainRow(x,i,c.sonrakiAdim.length)).join("")}</div></div>
+      <div class="c2"><div class="q"><span class="ic">·</span>Ağır gelirse, daha kolayı</div>${c.dahaKolayi.map(x=>linkRow(x)).join("")}</div>
+      <div class="c2"><div class="q"><span class="ic">·</span>Daha derine inmek istersen</div>${c.dahaDerini.map(x=>linkRow(x)).join("")}</div>
+      <div class="c2"><div class="q"><span class="ic">·</span>Başka hangi kapılardan?</div>${kapilar}</div>
+      <div class="listnote">Bir satırın yanındaki ＋ ile herhangi bir kitabı (sende olmasa bile) listene ekleyebilirsin.</div>`;
+    }
+    layer2=`${editBtn}${dtabs}${body}`;
+  }
+  return `<button class="back" data-back-cat="${esc(b.c)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> ${esc(b.c)}</button>
+    <div class="d-hero"><div class="d-big" style="background:linear-gradient(160deg,${bg},${shade(bg)})"><span class="ct">${esc(b.t)}</span><span class="ca">${esc(lastName(b.a))}</span></div>
+      <div class="d-title">${esc(b.t)}</div><div class="d-author">${esc(b.a)||'Yazar belirtilmemiş'}</div>
+      <div class="d-tags"><button class="tag" data-editcat="1" style="border:none;cursor:pointer">${esc(b.c)} ▾</button><span class="tag own ${b.o==='Sahibim'?'':'no'}">${b.o}</span></div></div>
+    <div class="own-row" style="margin-top:16px"><button data-addlist-self="1" style="border-color:var(--line-2);background:#fff;color:var(--ink-soft)"><svg viewBox="0 0 24 24" width="15" style="vertical-align:-2px;margin-right:5px" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Listeye ekle</button></div>
+    <div class="sec-lbl">Okuma durumu</div><div class="seg">${seg}</div><div class="flags">${flags}</div>
+    <div class="sec-lbl">Sahiplik</div><div class="own-row"><button data-own="Sahibim" class="${b.o==='Sahibim'?'on':''}">Sahibim</button><button data-own="Sahip değilim" class="${b.o==='Sahip değilim'?'on':''}">Sahip değilim</button></div>
+    <div class="sec-lbl">Kişisel notlar</div><div class="notes"><textarea id="noteArea" placeholder="Aklında kalanlar, alıntılar...">${esc(b.n)}</textarea></div>
+    <div class="layer-div"><span class="ln"></span><span class="lt">Fikir ve Keşif</span><span class="ln"></span></div>${layer2}<div style="height:14px"></div>`;
+}
+
+function ta(key,label,val,hint){return `<div class="edit-card"><label>${label}</label><textarea data-ek="${key}" rows="${Math.max(2,(""+val).split('\n').length)}">${esc(val)}</textarea>${hint?`<div class="hint">${hint}</div>`:''}</div>`;}
+function editForm(c){
+  const L="Her satıra bir madde.";
+  return `${ta("neAnlatiyor","Ne anlatıyor?",c.neAnlatiyor,"2-4 cümle, arkadaş dili.")}
+  ${ta("banaNeKatar","Bana ne katar?",c.banaNeKatar.join("\n"),L)}
+  ${ta("neredenGeliyor","Nereden geliyor?",c.neredenGeliyor.join("\n"),L)}
+  ${ta("nereleriEtkiledi","Neleri etkiledi?",c.nereleriEtkiledi.join("\n"),L)}
+  ${ta("sonrakiAdim","Sonraki adım (zincir)",c.sonrakiAdim.join("\n"),L)}
+  ${ta("dahaKolayi","Daha kolayı",c.dahaKolayi.join("\n"),L)}
+  ${ta("dahaDerini","Daha derini",c.dahaDerini.join("\n"),L)}
+  ${ta("kapilar","Başka kapılar",Object.entries(c.kapilar||{}).map(([k,v])=>`${k}: ${(v||[]).join(", ")}`).join("\n"),"Biçim: Film: A, B  /  Dizi: C")}`;
+}
+
+function addHTML(){
+  const opts=KATEGORILER.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  return `<div class="h-top"><div><div class="app-title">Kitap Ekle</div><div class="app-sub">Manuel — fotoğraf/ISBN sonra</div></div></div>
+    <div class="form"><div class="field"><label>Kitap adı</label><input id="f-t" placeholder="Örn. Görme Biçimleri" autocomplete="off"></div>
+    <div class="field"><label>Yazar</label><input id="f-a" placeholder="Örn. John Berger" autocomplete="off"></div>
+    <div class="field"><label>Kategori</label><select id="f-c">${opts}</select></div>
+    <div class="field"><label>Sahiplik</label><div class="seg-mini"><button id="o1" class="on" data-o="Sahibim">Sahibim</button><button id="o2" data-o="Sahip değilim">Sahip değilim</button></div></div></div>
+    <button class="primary" id="saveBook" disabled>Kütüphaneye ekle</button>
+    <div class="disabled-row"><button id="btnPhoto">📷 Fotoğraftan</button><button id="btnIsbn">🔢 ISBN</button></div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
+    <div id="addResult"></div>
+    <div class="ghost-note">Fotoğraf/ISBN künyeyi doldurur; kaydetmeden önce kontrol et. Otomatik tanıma yalnızca çevrimiçi (bağlı) sürümde çalışır.</div>`;
+}
+function searchHTML(){
+  const q=state.q.trim();let body="";
+  if(q){const ql=trLower(q);const hits=lib.filter(b=>trLower(b.t).includes(ql)||trLower(b.a).includes(ql));const ex=lib.find(b=>trLower(b.t)===ql);
+    if(ex)body=`<div class="have-box"><div class="hb-t">✓ Kütüphanende var</div><div class="hb-s">${esc(ex.t)} · ${esc(ex.c)} · ${ex.d||'durum belirlenmedi'}</div></div>`;
+    else if(!hits.length)body=`<div class="have-box no"><div class="hb-t">Bu envanterde göremedim</div><div class="hb-s">"${esc(q)}" raf fotoğraflarında yok. Elinde olabilir ama kataloğa hiç girmemiş olabilir.</div><button class="hb-btn" id="addFromSearch">Yeni kitap olarak ekle</button></div>`;
+    if(hits.length)body+=`<div class="res">${hits.map(b=>`<button class="res-item" data-book="${b.id}"><div class="mc" style="background:${coverBg(b.t)}"></div><div style="flex:1"><div class="rt">${esc(b.t)}</div><div class="ra">${esc(b.a)||'—'}</div><div class="verdict"><span class="vd"></span>Var · ${esc(b.c)}${b.d?' · '+b.d:''}</div></div></button>`).join("")}</div>`;
+  }else body=`<div class="empty"><div class="big">Bende var mı?</div>Kitapçıdayken bir ad yaz; bu envanterde olup olmadığını söyleyeyim.</div>`;
+  return `<div class="h-top"><div><div class="app-title">Ara</div><div class="app-sub">Bende var mı kontrolü</div></div></div><div class="searchbar"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="searchInput" placeholder="Kitap adı veya yazar" value="${esc(state.q)}" autocomplete="off"></div></div>${body}`;
+}
+
+function coverMini(b){return `<div class="mc" style="background:${coverBg(b.t)}"></div>`;}
+function kfRow(b,why){return `<button class="kf-row" data-book="${b.id}"><div class="mc" style="background:${coverBg(b.t)}"></div><div style="flex:1"><div class="kt">${esc(b.t)}</div><div class="ka">${esc(b.a)||'—'}</div><div class="why">${esc(why)}</div></div><button class="addlist-btn" data-addlist='${JSON.stringify({kitapId:b.id})}'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></button>`;}
+
+function kesfetHTML(){
+  const okunan=lib.filter(b=>b.d==="Okundu");
+  const okunmamis=lib.filter(b=>b.o==="Sahibim"&&b.d!=="Okundu"&&b.d!=="Okunuyor");
+  let secs="";
+  // 1. Okuduklarından yola çıkarak
+  const seen=new Set();const fromRead=[];
+  okunan.forEach(o=>{okunmamis.forEach(u=>{if(seen.has(u.id))return;
+    if(u.a&&o.a&&u.a===o.a){fromRead.push([u,`"${o.t}"i okudun — aynı yazardan, henüz okumadın.`]);seen.add(u.id);}
+    else if(u.c===o.c){fromRead.push([u,`"${o.t}" ile aynı raftan, henüz okumadın.`]);seen.add(u.id);}});});
+  if(fromRead.length)secs+=`<div class="kf-sec"><div class="kf-h">Okuduklarından yola çıkarak</div><div class="kf-hs">Bitirdiklerinle aynı yazar veya rafta, henüz açmadıkların.</div>${fromRead.slice(0,6).map(([b,w])=>kfRow(b,w)).join("")}</div>`;
+  // 2. Kartlardan öneriler
+  const cardSugg=[];const cs=new Set();
+  lib.filter(b=>b.cards).forEach(b=>{["sonrakiAdim","dahaKolayi"].forEach(k=>{(b.cards[k]||[]).forEach(name=>{const f=findInLib(name);if(f&&f.d!=="Okundu"&&!cs.has(f.id)){cardSugg.push([f,`"${b.t}" kartında öneriliyor.`]);cs.add(f.id);}});});});
+  if(cardSugg.length)secs+=`<div class="kf-sec"><div class="kf-h">Kartların önerdikleri</div><div class="kf-hs">Bilgi kartlarında "sonra şunu oku" denenler — sende olanlar.</div>${cardSugg.slice(0,6).map(([b,w])=>kfRow(b,w)).join("")}</div>`;
+  // 3. Tekrar keşfet (durumsuz, unutulmuş)
+  const forgotten=okunmamis.filter(b=>!b.d);
+  if(forgotten.length){const sample=forgotten.slice().sort(()=>Math.random()-.5).slice(0,6);
+    secs+=`<div class="kf-sec"><div class="kf-h">Tekrar keşfet</div><div class="kf-hs">Rafında duruyor ama henüz işaretlemedin — belki unuttuğun bir kitap.</div>${sample.map(b=>kfRow(b,"Rafında, durumu belirsiz.")).join("")}</div>`;}
+  if(!secs)secs=`<div class="empty"><div class="big">Keşfedecek bir şey için biraz veri lazım.</div>Birkaç kitabı "Okundu" işaretle; sana yakın okumaları buradan çıkarırım.</div>`;
+  return `<div class="h-top"><div><div class="app-title">Keşfet</div><div class="app-sub">Kütüphanenin içinden, neden'iyle</div></div></div>${secs}<div style="height:20px"></div>`;
+}
+
+function listelerHTML(){
+  const smart=[
+    ["Şu an okuduklarım",lib.filter(b=>b.d==="Okunuyor").length,"reading"],
+    ["Tekrar okunacaklar",lib.filter(b=>(b.g||[]).includes("Tekrar okunacak")).length,"reread"],
+    ["Bağışlanacaklar",lib.filter(b=>(b.g||[]).includes("Bağışla")).length,"donate"]
+  ];
+  const smartHTML=smart.map(([ad,n,key])=>`<button class="list-entry" data-smart="${key}" style="margin-top:11px"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3v18l7-5 7 5V3z"/></svg></span><span><span class="li-t">${ad}</span><span class="li-s">${n} kitap · otomatik</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></button>`).join("");
+  const manual=listeler.length?listeler.map(l=>`<button class="list-entry" data-liste="${l.id}" style="margin-top:11px"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg></span><span><span class="li-t">${esc(l.ad)}</span><span class="li-s">${l.items.length} kitap · elle sıralanır</span></span><span class="chev"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></span></button>`).join(""):`<div class="kf-hs" style="padding-top:6px">Henüz kendi listen yok.</div>`;
+  return `<button class="back" data-home="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> Kütüphanem</button>
+    <div class="h-top"><div><div class="app-title">Listelerim</div></div></div>
+    <div class="listcard"><div class="lc-h">Akıllı listeler</div>${smartHTML}</div>
+    <div class="listcard"><div class="lc-h">Kendi listelerim</div>${manual}</div>
+    <button class="primary" id="createList">＋ Yeni liste oluştur</button><div style="height:14px"></div>`;
+}
+
+function listeHTML(){
+  // smart liste?
+  if(state.smart){
+    const map={reading:["Şu an okuduklarım",b=>b.d==="Okunuyor"],reread:["Tekrar okunacaklar",b=>(b.g||[]).includes("Tekrar okunacak")],donate:["Bağışlanacaklar",b=>(b.g||[]).includes("Bağışla")]};
+    const [ad,fn]=map[state.smart];const it=lib.filter(fn);
+    const rows=it.length?it.map(b=>`<div class="li-row"><button data-book="${b.id}" style="background:none;border:none;display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:0"><div class="mc" style="background:${coverBg(b.t)}"></div><span class="nm">${esc(b.t)}<br><span class="by">${esc(b.a)||'—'}</span></span></button></div>`).join(""):`<div class="empty"><div class="big">Bu liste boş.</div></div>`;
+    return `<button class="back" data-go-listeler="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> Listelerim</button><div class="h-top"><div><div class="app-title" style="font-size:22px">${ad}</div><div class="app-sub">${it.length} kitap · otomatik (durum/bayraklardan)</div></div></div><div class="listcard">${rows}</div><div style="height:20px"></div>`;
+  }
+  const l=listeler.find(x=>x.id===state.listId);if(!l)return"";
+  const rows=l.items.length?l.items.map((it,i)=>{const lb=itemLabel(it);
+    return `<div class="li-row" data-idx="${i}">
+      <span class="handle" data-handle="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></svg></span>
+      ${lb.lib?`<button data-book="${it.kitapId}" style="background:none;border:none;display:flex;align-items:center;gap:11px;flex:1;text-align:left;padding:0"><div class="mc" style="background:${coverBg(lb.t)}"></div><span class="nm">${esc(lb.t)}<br><span class="by">${esc(lb.a)||'—'}</span></span></button>`:`<div class="mc" style="background:#CFC8BA"></div><span class="nm">${esc(lb.t)}<br><span class="by">${esc(lb.a)} <span class="ext-pill">Sahip değil</span></span></span>`}
+      <button class="rm" data-rm="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>`;}).join(""):`<div class="empty"><div class="big">Bu liste boş.</div>Kitap detayından "Listeye ekle" ile doldur.</div>`;
+  return `<button class="back" data-go-listeler="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg> Listelerim</button>
+    <div class="h-top"><div><div class="app-title" style="font-size:22px">${esc(l.ad)}</div><div class="app-sub">${l.items.length} kitap · tutup sürükle</div></div><button class="icon-btn" id="delList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>
+    <div class="listcard" id="listRows">${rows}</div><div style="height:20px"></div>`;
+}
+
+function setupDrag(){
+  const cont=document.getElementById('listRows');if(!cont)return;
+  const l=listeler.find(x=>x.id===state.listId);if(!l)return;
+  let dragging=null,fromIdx=null;
+  cont.querySelectorAll('[data-handle]').forEach(h=>{
+    h.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      const row=h.closest('.li-row');dragging=row;fromIdx=+row.dataset.idx;
+      row.classList.add('drag');row.setPointerCapture&&row.setPointerCapture(e.pointerId);
+      const move=ev=>{
+        const y=ev.clientY;
+        const rows=[...cont.querySelectorAll('.li-row')];
+        for(const r of rows){if(r===dragging)continue;const rc=r.getBoundingClientRect();
+          if(y>rc.top&&y<rc.bottom){const toIdx=+r.dataset.idx;
+            if(toIdx!==fromIdx){const it=l.items.splice(fromIdx,1)[0];l.items.splice(toIdx,0,it);saveLists();
+              // hafif yeniden çiz
+              rebuildRows();fromIdx=toIdx;}
+            break;}
+        }
+      };
+      const up=ev=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);
+        dragging=null;render();toast("Sıra kaydedildi");};
+      document.addEventListener('pointermove',move);
+      document.addEventListener('pointerup',up);
+    });
+  });
+  function rebuildRows(){
+    const html=l.items.map((it,i)=>{const lb=itemLabel(it);
+      return `<div class="li-row${(dragging&&i===fromIdx)?' drag':''}" data-idx="${i}"><span class="handle" data-handle="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/></svg></span>${lb.lib?`<div class="mc" style="background:${coverBg(lb.t)}"></div><span class="nm">${esc(lb.t)}<br><span class="by">${esc(lb.a)||'—'}</span></span>`:`<div class="mc" style="background:#CFC8BA"></div><span class="nm">${esc(lb.t)}<br><span class="by">${esc(lb.a)} <span class="ext-pill">Sahip değil</span></span></span>`}</div>`;}).join("");
+    cont.innerHTML=html;
+  }
+}
+
+function renderTabs(){
+  const t=document.getElementById('tabbar');const cur=state.view;
+  const homeOn=(cur==="home"||cur==="cat"||cur==="detail")?'on':'';
+  t.innerHTML=`<button class="tab ${homeOn}" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2z"/><path d="M17 7a2 2 0 0 1 2-2h1v14h-1a2 2 0 0 0-2 2"/></svg><span>Kütüphanem</span></button>
+    <button class="tab ${cur==='search'?'on':''}" data-go="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Ara</span></button>
+    <button class="tab add" data-go="add"><div class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></div></button>
+    <button class="tab ${cur==='kesfet'?'on':''}" data-go="kesfet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg><span>Keşfet</span></button>`;
+  t.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{const g=el.dataset.go;if(g==="home")go("home");else if(g==="search")go("search",{q:""});else if(g==="add")go("add");else go("kesfet");});
+}
+
+function bind(){
+  const v=V();
+  v.querySelectorAll('[data-book]').forEach(el=>el.onclick=()=>go("detail",{bookId:el.dataset.book,tab:"bu"}));
+  v.querySelectorAll('[data-cat]').forEach(el=>el.onclick=()=>go("cat",{cat:el.dataset.cat,filter:"Tümü"}));
+  v.querySelectorAll('[data-home]').forEach(el=>el.onclick=()=>go("home"));
+  v.querySelectorAll('[data-back-cat]').forEach(el=>el.onclick=()=>go("cat",{cat:el.dataset.backCat}));
+  v.querySelectorAll('[data-filter]').forEach(el=>el.onclick=()=>go("cat",{filter:el.dataset.filter}));
+
+  // --- Faz 5: listeler / keşfet / kategori / liste-ekle ---
+  v.querySelectorAll('[data-go-listeler]').forEach(el=>el.onclick=()=>go("listeler"));
+  v.querySelectorAll('[data-smart]').forEach(el=>el.onclick=()=>go("liste",{smart:el.dataset.smart,listId:null}));
+  v.querySelectorAll('[data-liste]').forEach(el=>el.onclick=()=>go("liste",{listId:el.dataset.liste,smart:null}));
+  const cl=document.getElementById('createList');
+  if(cl)cl.onclick=()=>{const v2=prompt("Liste adı (örn. Okuma Sırası, Alınacaklar):");if(!v2||!v2.trim())return;const l=newList(v2.trim());go("liste",{listId:l.id,smart:null});};
+  const dl=document.getElementById('delList');
+  if(dl)dl.onclick=()=>{if(confirm("Bu listeyi sil? Kitaplar kütüphanende kalır, sadece liste silinir.")){listeler=listeler.filter(x=>x.id!==state.listId);saveLists();go("listeler");}};
+  v.querySelectorAll('[data-rm]').forEach(el=>el.onclick=()=>{const l=listeler.find(x=>x.id===state.listId);l.items.splice(+el.dataset.rm,1);saveLists();render();});
+  v.querySelectorAll('[data-addlist]').forEach(el=>el.onclick=(e)=>{e.stopPropagation();addListSheet(JSON.parse(el.dataset.addlist));});
+  const als=document.querySelector('[data-addlist-self]');if(als)als.onclick=()=>addListSheet({kitapId:state.bookId});
+  const ec=document.querySelector('[data-editcat]');if(ec)ec.onclick=()=>catSheet(state.bookId);
+  if(state.view==="liste"&&!state.smart)setupDrag();
+  const reset=document.getElementById('resetBtn');
+  if(reset)reset.onclick=()=>{if(confirm("Başlangıç kataloğuna sıfırla? Değişikliklerin silinir.")){lib=seedLib();save();render();toast("Sıfırlandı");}};
+
+  v.querySelectorAll('[data-set-d]').forEach(el=>el.onclick=()=>{const b=book(state.bookId);b.d=(b.d===el.dataset.setD)?"":el.dataset.setD;save();render();});
+  v.querySelectorAll('[data-flag]').forEach(el=>el.onclick=()=>{const b=book(state.bookId);b.g=b.g||[];const f=el.dataset.flag;
+    if(f==="Sakla"||f==="Bağışla"){const had=b.g.includes(f);b.g=b.g.filter(x=>x!=="Sakla"&&x!=="Bağışla");if(!had)b.g.push(f);}
+    else{b.g.includes(f)?b.g=b.g.filter(x=>x!==f):b.g.push(f);}save();render();});
+  v.querySelectorAll('[data-own]').forEach(el=>el.onclick=()=>{const b=book(state.bookId);b.o=el.dataset.own;save();render();});
+  const note=document.getElementById('noteArea');if(note)note.onblur=()=>{const b=book(state.bookId);b.n=note.value;save();toast("Not kaydedildi");};
+
+  v.querySelectorAll('[data-dtab]').forEach(el=>el.onclick=()=>{state.tab=el.dataset.dtab;render();});
+  const et=document.getElementById('editToggle');
+  if(et)et.onclick=()=>{
+    if(state.edit){ // kaydet
+      const b=book(state.bookId);const c=b.cards;
+      document.querySelectorAll('[data-ek]').forEach(t=>{
+        const k=t.dataset.ek,val=t.value;
+        if(k==="neAnlatiyor")c.neAnlatiyor=val.trim();
+        else if(k==="kapilar"){const o={};val.split("\n").forEach(line=>{const i=line.indexOf(":");if(i>0){const key=line.slice(0,i).trim();const items=line.slice(i+1).split(",").map(s=>s.trim()).filter(Boolean);if(key)o[key]=items;}});c.kapilar=o;}
+        else c[k]=val.split("\n").map(s=>s.trim()).filter(Boolean);
+      });
+      save();state.edit=false;render();toast("Kartlar kaydedildi");
+    }else{state.edit=true;render();}
+  };
+  const gc=document.getElementById('genCards');
+  if(gc)gc.onclick=async()=>{
+    if(busy)return;busy=true;const st=document.getElementById('genStatus');gc.disabled=true;gc.style.opacity=.5;
+    if(st)st.textContent="Claude kartları üretiyor…";
+    try{const b=book(state.bookId);b.cards=await cardsFor(b);save();render();toast("Kartlar oluşturuldu — istersen düzenle");}
+    catch(e){busy=false;if(st)st.textContent="";offlineNote();return;}
+    busy=false;
+  };
+  const rg=document.getElementById('regenCards');
+  if(rg)rg.onclick=async()=>{
+    if(busy)return;if(!confirm("Kartları Claude ile yeniden üret? Mevcut metin değişir."))return;
+    busy=true;rg.style.opacity=.5;toast("Yeniden üretiliyor…");
+    try{const b=book(state.bookId);b.cards=await cardsFor(b);save();render();toast("Yenilendi");}
+    catch(e){busy=false;offlineNote();return;}
+    busy=false;
+  };
+
+  const ft=document.getElementById('f-t');
+  if(ft){const sb=document.getElementById('saveBook');let own="Sahibim";
+    ft.oninput=()=>sb.disabled=!ft.value.trim();
+    document.querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{own=el.dataset.o;document.getElementById('o1').classList.toggle('on',own==="Sahibim");document.getElementById('o2').classList.toggle('on',own!=="Sahibim");});
+    sb.onclick=()=>{const t=ft.value.trim();if(!t)return;const nb={id:"u"+Date.now(),t,a:document.getElementById('f-a').value.trim(),c:document.getElementById('f-c').value,o:own,d:"",g:[],n:"",cards:null};lib.push(nb);save();go("cat",{cat:nb.c,filter:"Tümü"});toast("Eklendi: "+t);};
+
+    const ar=document.getElementById('addResult');
+    function fill(m){
+      ft.value=m.baslik||"";document.getElementById('f-a').value=m.yazar||"";
+      if(m.kategori&&KATEGORILER.includes(m.kategori))document.getElementById('f-c').value=m.kategori;
+      sb.disabled=!ft.value.trim();
+      ar.innerHTML=`<div class="have-box ${m.guven==='düşük'?'no':''}" style="margin:14px 0 0"><div class="hb-t" style="font-size:15px">${m.guven==='düşük'?'Emin değilim':'Tanındı'} · güven: ${m.guven||'?'}</div><div class="hb-s">${esc(m.kisaKonu||'')}<br>Kontrol et, gerekirse düzelt, sonra kaydet.</div></div>`;
+    }
+    function loadingRes(msg){ar.innerHTML=`<div class="ghost-note" style="margin-top:14px;color:var(--accent);font-weight:600">${msg}</div>`;}
+
+    const pi=document.getElementById('photoInput');
+    document.getElementById('btnPhoto').onclick=()=>pi.click();
+    pi.onchange=()=>{const f=pi.files[0];if(!f)return;loadingRes("Fotoğraf okunuyor…");
+      const rd=new FileReader();rd.onload=async()=>{
+        try{const b64=rd.result.split(",")[1];loadingRes("Claude kapağı tanıyor…");const m=await metaFromImage(b64,f.type||"image/jpeg");fill(m);}
+        catch(e){ar.innerHTML="";offlineNote();}
+      };rd.readAsDataURL(f);};
+
+    document.getElementById('btnIsbn').onclick=async()=>{const isbn=prompt("ISBN (kitabın arkasındaki numara):");if(!isbn)return;loadingRes("ISBN aranıyor…");
+      try{const m=await metaFromISBN(isbn.trim());fill(m);}catch(e){ar.innerHTML="";offlineNote();}};
+  }
+  const si=document.getElementById('searchInput');
+  if(si){si.oninput=()=>{state.q=si.value;rerenderSearch();};si.focus();si.setSelectionRange(si.value.length,si.value.length);
+    const afs=document.getElementById('addFromSearch');if(afs)afs.onclick=()=>go("add");}
+}
+function rerenderSearch(){const v=V();const caret=document.getElementById('searchInput').selectionStart;v.innerHTML=searchHTML();bind();const s=document.getElementById('searchInput');if(s){s.focus();s.setSelectionRange(caret,caret);}}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1700);}
+
+/* ====== LİSTELER ====== */
+const LKEY="kutuphanem_listeler_v5";
+let listeler=[];
+function loadLists(){try{const r=localStorage.getItem(LKEY);listeler=r?JSON.parse(r):[];}catch(e){listeler=[];}}
+function saveLists(){try{localStorage.setItem(LKEY,JSON.stringify(listeler));}catch(e){}}
+function newList(ad){const l={id:"l"+Date.now(),ad,items:[]};listeler.push(l);saveLists();return l;}
+function itemLabel(it){if(it.kitapId){const b=book(it.kitapId);return b?{t:b.t,a:b.a,lib:true}:{t:"(silinmiş)",a:"",lib:false};}return {t:it.dis.t,a:it.dis.a||"",lib:false};}
+function listHas(l,it){return l.items.some(x=>(it.kitapId&&x.kitapId===it.kitapId)||(it.dis&&x.dis&&x.dis.t===it.dis.t));}
+
+/* ====== SHEET ====== */
+function openSheet(html){
+  const root=document.getElementById('sheetRoot');
+  root.innerHTML=`<div class="sheet-bg" id="sheetBg"><div class="sheet">${html}</div></div>`;
+  const bg=document.getElementById('sheetBg');
+  requestAnimationFrame(()=>bg.classList.add('show'));
+  bg.onclick=e=>{if(e.target===bg)closeSheet();};
+  return root;
+}
+function closeSheet(){const bg=document.getElementById('sheetBg');if(!bg)return;bg.classList.remove('show');setTimeout(()=>document.getElementById('sheetRoot').innerHTML="",230);}
+
+function catSheet(bookId){
+  const b=book(bookId);
+  const opts=KATEGORILER.map(c=>`<button class="opt ${b.c===c?'on':''}" data-setcat="${esc(c)}">${esc(c)}${b.c===c?'<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></span>':''}</button>`).join("");
+  openSheet(`<div class="grip"></div><h3>Kategori değiştir</h3><div class="sub">"${esc(b.t)}" hangi rafta dursun?</div>${opts}`);
+  document.querySelectorAll('[data-setcat]').forEach(el=>el.onclick=()=>{b.c=el.dataset.setcat;save();closeSheet();render();toast("Taşındı: "+b.c);});
+}
+function addListSheet(item){
+  const lbl=itemLabel(item);
+  const rows=listeler.map(l=>{const has=listHas(l,item);return `<button class="opt ${has?'on':''}" data-addto="${l.id}">${esc(l.ad)}<span style="margin-left:auto;font-size:12px;color:var(--ink-faint)">${l.items.length}</span>${has?'<span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></span>':''}</button>`;}).join("")||`<div class="sub" style="padding:10px 22px">Henüz liste yok. Aşağıdan oluştur.</div>`;
+  openSheet(`<div class="grip"></div><h3>Listeye ekle</h3><div class="sub">${esc(lbl.t)}</div>${rows}<div class="new"><input id="newListName" placeholder="Yeni liste adı (örn. Okuma Sırası)"><button id="newListBtn">Oluştur</button></div>`);
+  document.querySelectorAll('[data-addto]').forEach(el=>el.onclick=()=>{const l=listeler.find(x=>x.id===el.dataset.addto);if(listHas(l,item)){l.items=l.items.filter(x=>!((item.kitapId&&x.kitapId===item.kitapId)||(item.dis&&x.dis&&x.dis.t===item.dis.t)));toast("Listeden çıkarıldı");}else{l.items.push(item);toast("Eklendi: "+l.ad);}saveLists();addListSheet(item);});
+  const nb=document.getElementById('newListBtn');
+  nb.onclick=()=>{const v=document.getElementById('newListName').value.trim();if(!v)return;const l=newList(v);l.items.push(item);saveLists();toast("Liste oluşturuldu");addListSheet(item);};
+}
+
+/* ====== CLAUDE BAĞLANTISI (yalnızca çevrimiçi/bağlı sürümde) ====== */
+const MODEL="claude-sonnet-4-20250514";
+let busy=false;
+async function callClaude(messages){
+  const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:MODEL,max_tokens:1000,messages})});
+  if(!r.ok)throw new Error("baglanti");
+  const d=await r.json();
+  return (d.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("\n");
+}
+function parseJSON(t){return JSON.parse(t.replace(/```json/gi,"").replace(/```/g,"").trim());}
+const KATSTR=KATEGORILER.join(", ");
+
+async function metaFromImage(b64,mt){
+  const prompt="Bu bir kitap kapağı veya sırtı fotoğrafı. Kitabı tanı. SADECE şu JSON'u döndür, markdown veya açıklama yok:\n{\"baslik\":\"\",\"yazar\":\"\",\"kategori\":\"\",\"kisaKonu\":\"tek cümle\",\"guven\":\"yüksek|orta|düşük\"}\nkategori MUTLAKA şunlardan biri olmalı: "+KATSTR+". Emin değilsen en yakınını seç.";
+  const txt=await callClaude([{role:"user",content:[{type:"image",source:{type:"base64",media_type:mt,data:b64}},{type:"text",text:prompt}]}]);
+  return parseJSON(txt);
+}
+async function metaFromISBN(isbn){
+  const prompt="ISBN: "+isbn+". Bu ISBN'e ait kitabı bul. SADECE şu JSON, markdown yok:\n{\"baslik\":\"\",\"yazar\":\"\",\"kategori\":\"\",\"kisaKonu\":\"tek cümle\",\"guven\":\"yüksek|orta|düşük\"}\nkategori şunlardan biri: "+KATSTR+". Emin değilsen guven 'düşük' yaz.";
+  return parseJSON(await callClaude([{role:"user",content:prompt}]));
+}
+async function cardsFor(b){
+  const titles=lib.map(x=>x.t).join(", ");
+  const prompt="Sen çok bilgili, sıcak bir kitapsever arkadaşsın. Akademik değil; samimi, kısa, yönlendirici Türkçe konuşursun. Abartı ('başyapıt', 'muhteşem') ve jargon yok.\n"+
+   "Kitap: \""+b.t+"\""+(b.a?(" — "+b.a):"")+". Kategori: "+b.c+".\n"+
+   "Bu kitap için keşif kartlarını üret. SADECE şu JSON, markdown/açıklama yok:\n"+
+   "{\"neAnlatiyor\":\"2-4 cümle\",\"banaNeKatar\":[\"3 madde, okurun kazanımı\"],\"neredenGeliyor\":[\"2-4 düşünür/akım\"],\"nereleriEtkiledi\":[\"2-4 alan/eser\"],\"sonrakiAdim\":[\"3 kitap, kolaydan zora\"],\"dahaKolayi\":[\"1-3 daha kolay kitap\"],\"dahaDerini\":[\"2-4 daha zor/akademik kaynak, yazar — başlık biçiminde\"],\"kapilar\":{\"Film\":[],\"Anime\":[],\"Oyun\":[],\"Dizi\":[],\"Belgesel\":[]}}\n"+
+   "Öneri ve zincirdeki kitaplar mümkünse şu kütüphaneden seçilsin: "+titles+"\n"+
+   "kapilar'da yalnızca konuyla gerçekten ilgili formatları doldur, ilgisizleri boş bırak.";
+  const c=parseJSON(await callClaude([{role:"user",content:prompt}]));
+  c.kapilar=c.kapilar||{};
+  return c;
+}
+function offlineNote(){toast("Otomatik tanıma yalnızca çevrimiçi (bağlı) sürümde çalışır.");}
+
+/* ====== BAŞLAT ====== */
+load();loadLists();render();
+</script>
+</body>
+</html>
